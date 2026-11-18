@@ -16,10 +16,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const progressMessage = document.getElementById("progress-message");
     const messages = [
         "Let's start with your idea.",
-        "Nice start — let's shape the direction.",
-        "We got it — defining your sources.",
-        "Almost there — choosing your deliverables.",
-        "Final details — you're nearly done.",
+        "Choose your deliverables and areas to cover.",
+        "One last step — choose your audience and sources.",
     ];
     let activeStep = 0;
 
@@ -47,11 +45,11 @@ document.addEventListener("DOMContentLoaded", () => {
         nextButton.hidden = activeStep === steps.length - 1;
         submitButton.hidden = activeStep !== steps.length - 1;
 
-        const progress = activeStep * 20;
+        const progress = Math.round(((activeStep + 1) / steps.length) * 100);
         progressFill.style.width = `${progress}%`;
         progressTrack.setAttribute("aria-valuenow", String(progress));
         progressPercent.textContent = `${progress}%`;
-        progressStep.textContent = `Questions ${activeStep * 2 + 1}–${activeStep * 2 + 2} of 10`;
+        progressStep.textContent = `Section ${activeStep + 1} of ${steps.length}`;
         progressMessage.textContent = messages[activeStep];
         stepError.hidden = true;
     }
@@ -60,7 +58,7 @@ document.addEventListener("DOMContentLoaded", () => {
         updateConditionalInputs();
         const activePane = steps[activeStep];
         const requiredFields = Array.from(activePane.querySelectorAll("[data-required], [data-required-when]"))
-            .filter((field) => !field.hidden);
+            .filter((field) => !field.hidden && !field.closest("[hidden]"));
 
         for (const field of requiredFields) {
             if (field.type === "radio") {
@@ -79,7 +77,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         for (const name of ["audience", "critical_analysis", "report_word_count", "slide_count"]) {
             const group = activePane.querySelector(`input[type="radio"][name="${name}"]`);
-            if (group && !activePane.querySelector(`input[type="radio"][name="${name}"]:checked`)) {
+            const groupContainer = group && group.closest("fieldset");
+            if (group && !group.closest("[hidden]") && (!groupContainer || !groupContainer.hidden)
+                && !activePane.querySelector(`input[type="radio"][name="${name}"]:checked`)) {
                 group.focus();
                 showError("Please choose an option before continuing.");
                 return false;

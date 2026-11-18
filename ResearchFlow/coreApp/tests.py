@@ -9,14 +9,31 @@ class ResearchQuestionnaireTests(TestCase):
 
         self.assertContains(home_response, reverse("research_questionnaire"))
         self.assertEqual(questionnaire_response.status_code, 200)
-        self.assertContains(questionnaire_response, "Questions 1–2 of 10")
+        self.assertContains(questionnaire_response, "Section 1 of 3")
+        self.assertContains(questionnaire_response, 'aria-label="Questions 1, 1.1, 1.2, and 2"')
+        self.assertContains(questionnaire_response, 'aria-label="Questions 3 through 6"')
+        self.assertContains(questionnaire_response, 'aria-label="Questions 7 and 8"')
         self.assertContains(questionnaire_response, "Academic researcher")
         self.assertContains(questionnaire_response, "Define a custom AI role.")
         self.assertContains(questionnaire_response, 'name="role_other"')
-        self.assertContains(questionnaire_response, 'id="submit-button" type="submit" hidden>Next</button>')
+        self.assertContains(questionnaire_response, 'id="submit-button" type="submit" hidden>Submit</button>')
         self.assertContains(questionnaire_response, 'value="fundamental_background" checked')
         self.assertContains(questionnaire_response, 'value="detailed" checked')
         self.assertContains(questionnaire_response, 'value="standard_presentation" checked')
+        self.assertContains(questionnaire_response, 'data-other-toggle="report-length"')
+        self.assertContains(questionnaire_response, 'data-other-toggle="slide-length"')
+        self.assertContains(questionnaire_response, 'id="report-length"')
+        self.assertContains(questionnaire_response, 'id="slide-length"')
+        html = questionnaire_response.content.decode()
+        role_position = html.index('role-card')
+        first_step_end = html.index('data-step="1"')
+        self.assertLess(role_position, first_step_end)
+        first_step = html.split('data-step="0"', 1)[1].split('data-step="1"', 1)[0]
+        second_step = html.split('data-step="1"', 1)[1].split('data-step="2"', 1)[0]
+        self.assertNotIn('name="outputs"', first_step)
+        self.assertIn('name="outputs"', second_step)
+        for number in ("01", "02", "1.1", "1.2", "03", "3.1", "3.2", "06", "07", "08"):
+            self.assertContains(questionnaire_response, f'<span class="question-number">{number}</span>')
 
     def test_valid_answers_are_saved_as_a_reusable_dictionary(self):
         response = self.client.post(
@@ -46,7 +63,7 @@ class ResearchQuestionnaireTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Your research brief is saved")
+        self.assertContains(response, "Now let's start the research.")
         self.assertEqual(
             self.client.session["research_requirements"],
             {

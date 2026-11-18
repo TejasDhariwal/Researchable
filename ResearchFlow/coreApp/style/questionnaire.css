@@ -96,11 +96,72 @@
     margin: 0 auto;
 }
 
+.questionnaire-form [hidden] {
+    display: none !important;
+}
+
 .question-step {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: stretch;
     gap: 18px;
+}
+
+.question-step[data-step="0"] .primary-question-card,
+.question-step[data-step="0"] .role-card {
+    height: min(720px, 72vh);
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.question-subsection {
+    margin-top: 24px;
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgb(255 255 255 / 54%);
+}
+
+.subsection-heading {
+    margin: 0 0 16px;
+    color: var(--accent-dark);
+    font-family: var(--serif);
+    font-size: 21px;
+}
+
+.question-subsection-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+}
+
+.question-step[data-step="1"] .output-card,
+.question-step[data-step="1"] .scope-card {
+    height: min(720px, 72vh);
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.nested-question-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+}
+
+.nested-question {
+    min-width: 0;
+    min-height: 0;
+    margin: 18px 0 0;
+    padding: 18px 0 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.nested-question[hidden] {
+    display: none;
 }
 
 .question-step[hidden] {
@@ -209,6 +270,7 @@ legend.question-title + .question-description {
 
 .role-card {
     min-height: 0;
+    align-self: start;
 }
 
 .choice-list {
@@ -358,6 +420,14 @@ legend.question-title + .question-description {
         grid-template-columns: 1fr;
     }
 
+    .question-subsection-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .output-card {
+        grid-column: auto;
+    }
+
     .question-card {
         min-height: 0;
     }
@@ -393,6 +463,14 @@ legend.question-title + .question-description {
 
     .question-card {
         padding: 22px;
+    }
+
+    .question-subsection {
+        padding: 16px;
+    }
+
+    .nested-question {
+        padding: 15px;
     }
 
     .questionnaire-footer {
