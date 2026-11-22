@@ -56,7 +56,7 @@
 }
 
 .toc-link:hover {
-    background: rgb(255 255 255 / 60%);
+    background: rgb(255 253 249 / 70%);
     color: var(--ink);
 }
 
@@ -140,7 +140,7 @@
     padding: 0 10px;
     border: 1px solid var(--line);
     border-radius: var(--radius-button);
-    background: rgb(255 255 255 / 72%);
+    background: rgb(255 253 249 / 80%);
     color: var(--ink);
     font: inherit;
     font-size: 12px;
@@ -280,7 +280,7 @@
     white-space: pre-line;
 }
 
-/* Gemini-Style Interactive Presentation Preview */
+/* Interactive Presentation Preview */
 .ppt-preview-card {
     margin-bottom: 44px;
 }
@@ -328,7 +328,7 @@
     padding: 0 12px;
     border: 1px solid var(--line);
     border-radius: var(--radius-button);
-    background: rgb(255 255 255 / 78%);
+    background: rgb(255 253 249 / 84%);
     color: var(--ink);
     font: inherit;
     font-size: 12px;
@@ -369,9 +369,9 @@
     border: 1px solid var(--line);
     border-radius: 20px;
     background:
-        radial-gradient(ellipse at 95% 5%, rgb(194 99 59 / 12%), transparent 22rem),
-        linear-gradient(145deg, #ffffff 0%, #f4f7f1 100%);
-    box-shadow: 0 16px 36px rgb(31 46 34 / 12%);
+        radial-gradient(ellipse at 95% 5%, rgb(176 141 60 / 13%), transparent 22rem),
+        linear-gradient(145deg, #fffdf9 0%, #f5efe0 100%);
+    box-shadow: 0 16px 36px rgb(17 19 18 / 10%);
     overflow: hidden;
     display: flex;
 }
@@ -516,9 +516,9 @@
 .slide-next { right: 12px; }
 
 .slide-nav-btn:hover:not(:disabled) {
-    border-color: var(--accent);
-    background: var(--accent);
-    color: var(--accent-ink);
+    border-color: var(--primary-btn);
+    background: var(--primary-btn);
+    color: var(--primary-btn-ink);
 }
 
 .slide-nav-btn:disabled {
@@ -544,7 +544,7 @@
     padding: 10px 12px;
     border: 1px solid var(--line);
     border-radius: 14px;
-    background: rgb(255 255 255 / 72%);
+    background: rgb(255 253 249 / 78%);
     color: var(--ink);
     text-align: left;
     font: inherit;
@@ -564,7 +564,7 @@
 .slide-thumb.is-active {
     border-color: var(--accent);
     background: var(--accent-soft);
-    box-shadow: 0 0 0 2px rgb(194 99 59 / 16%);
+    box-shadow: 0 0 0 2px rgb(176 141 60 / 18%);
 }
 
 [data-theme="dark"] .slide-thumb.is-active {
@@ -572,10 +572,14 @@
 }
 
 .thumb-num {
-    color: var(--accent);
+    color: var(--accent-dark);
     font-family: var(--serif);
     font-size: 11px;
     font-weight: 700;
+}
+
+[data-theme="dark"] .thumb-num {
+    color: var(--accent);
 }
 
 .thumb-title {
@@ -621,10 +625,14 @@
     padding: 4px 11px;
     border-radius: 999px;
     background: var(--accent-soft);
-    color: var(--accent);
+    color: var(--accent-dark);
     font-family: var(--serif);
     font-size: 13px;
     font-weight: 700;
+}
+
+[data-theme="dark"] .finding-badge {
+    color: var(--accent);
 }
 
 .finding-card h3 {
@@ -671,13 +679,17 @@
     align-items: center;
     gap: 8px;
     list-style: none;
-    color: var(--accent);
+    color: var(--accent-dark);
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     cursor: pointer;
     user-select: none;
+}
+
+[data-theme="dark"] .source-drawer-toggle {
+    color: var(--accent);
 }
 
 .source-drawer-toggle::-webkit-details-marker {
@@ -706,7 +718,7 @@
     padding: 6px 12px;
     border: 1px solid var(--line);
     border-radius: 999px;
-    background: rgb(255 255 255 / 80%);
+    background: rgb(255 253 249 / 86%);
     color: var(--ink);
     font-size: 12px;
     font-weight: 600;
@@ -730,7 +742,7 @@
 /* Limitations Card */
 .limitations-card {
     margin-bottom: 44px;
-    background: rgb(243 246 239 / 82%);
+    background: rgb(249 245 235 / 86%);
 }
 
 [data-theme="dark"] .limitations-card {
@@ -767,8 +779,8 @@
 }
 
 .references-table th {
-    background: rgb(238 242 234 / 88%);
-    color: var(--accent);
+    background: rgb(245 239 224 / 90%);
+    color: var(--accent-dark);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -777,6 +789,7 @@
 
 [data-theme="dark"] .references-table th {
     background: #161917;
+    color: var(--accent);
 }
 
 .references-table td:first-child {
@@ -788,7 +801,7 @@
 .references-table a {
     color: var(--accent-dark);
     text-decoration: underline;
-    text-decoration-color: rgb(194 99 59 / 38%);
+    text-decoration-color: rgb(176 141 60 / 42%);
     text-underline-offset: 3px;
     overflow-wrap: anywhere;
 }
