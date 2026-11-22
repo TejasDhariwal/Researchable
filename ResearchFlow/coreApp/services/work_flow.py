@@ -22,7 +22,7 @@ class WorkFlow:
         self.tavily = TavilyClient(
             api_key=os.environ["TAVILY_API_KEY"]
         )
-        self.model = os.environ["GEMINI_MODEL"]
+        self.model = "gemini-3.8-flash"
 
     def _generate_json(self, prompt, schema):
         """Ask Gemini for a response matching the given JSON schema."""

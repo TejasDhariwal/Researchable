@@ -5,202 +5,615 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Tell Researchable what you need, and shape research around your goals.">
-    <title>Get started | Researchable</title>
-    <link rel="stylesheet" href="{% static 'home_page.css' %}">
-    <link rel="stylesheet" href="{% static 'questionnaire.css' %}">
+    <title>{% if submitted %}Generating research{% else %}Get started{% endif %} | Researchable</title>
+    <script>
+        (function () {
+            if (localStorage.getItem("researchable-theme") === "dark") {
+                document.documentElement.setAttribute("data-theme", "dark");
+            }
+            const navEntries = performance.getEntriesByType && performance.getEntriesByType("navigation");
+            const isReload = (navEntries && navEntries.length > 0 && navEntries[0].type === "reload")
+                || (performance.navigation && performance.navigation.type === 1);
+            if (isReload) {
+                window.location.replace("{% url 'home_page' %}");
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="{% static 'home_page.css' %}?v=15">
+    <link rel="stylesheet" href="{% static 'questionnaire.css' %}?v=15">
 </head>
 <body class="questionnaire-page">
+    {% if not submitted %}
     <header class="site-header">
         <a class="brand" href="{% url 'home_page' %}" aria-label="Researchable home">
             <span class="brand-mark" aria-hidden="true">R</span>
             <span>Researchable</span>
         </a>
-        <a class="nav-link" href="{% url 'home_page' %}">Back to home</a>
+        <div class="header-actions">
+            <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch color theme">
+                <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+                <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+                <span class="theme-toggle-text">Dark mode</span>
+            </button>
+            <a class="back-home-btn" href="{% url 'home_page' %}">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span>Back to home</span>
+            </a>
+        </div>
     </header>
 
     <main class="questionnaire-main">
-        {% if submitted %}
-            <section class="completion-card" aria-labelledby="completion-title">
-                <span class="completion-mark" aria-hidden="true">✓</span>
-                <p class="eyebrow">100% complete</p>
-                <h1 id="completion-title">All set.</h1>
-                <p>Now let's start the research.</p>
-                <a class="button button-primary" href="{% url 'research_output' %}">Create</a>
-            </section>
-        {% else %}
-            <div class="questionnaire-heading">
-                <p class="eyebrow">A few thoughtful questions</p>
-                <h1>Let's shape your research.</h1>
-                <p>Share what you have in mind. You can move back to change an answer at any time.</p>
+        <div class="questionnaire-heading">
+            <p class="eyebrow">A few thoughtful questions</p>
+            <h1>Let's shape your research.</h1>
+            <p>Share what you have in mind. You can move back to change an answer at any time.</p>
+        </div>
+
+        <section class="progress-panel" aria-label="Questionnaire progress">
+            <div class="progress-copy">
+                <span id="progress-step">Section 1 of 2</span>
+                <span id="progress-message" aria-live="polite">Let's start with your idea, sources, audience, and AI role.</span>
             </div>
+            <div class="progress-track" id="progress-track" role="progressbar" aria-label="Questionnaire progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+                <span class="progress-fill" id="progress-fill"></span>
+            </div>
+            <span class="progress-percent" id="progress-percent">50%</span>
+        </section>
 
-            <section class="progress-panel" aria-label="Questionnaire progress">
-                <div class="progress-copy">
-                    <span id="progress-step">Section 1 of 3</span>
-                    <span id="progress-message" aria-live="polite">Let's start with your idea.</span>
-                </div>
-                <div class="progress-track" id="progress-track" role="progressbar" aria-label="Questionnaire progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                    <span class="progress-fill" id="progress-fill"></span>
-                </div>
-                <span class="progress-percent" id="progress-percent">0%</span>
-            </section>
+        {% if error %}
+            <p class="form-error" role="alert">{{ error }}</p>
+        {% endif %}
 
-            {% if error %}
-                <p class="form-error" role="alert">{{ error }}</p>
-            {% endif %}
+        <form class="questionnaire-form" id="questionnaire-form" method="post" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="objective" value="Explore and analyze the selected research topic.">
 
-            <form class="questionnaire-form" id="questionnaire-form" method="post" novalidate>
-                {% csrf_token %}
-                <section class="question-step is-active" data-step="0" aria-label="Questions 1, 1.1, 1.2, and 2">
-                    <article class="question-card primary-question-card">
-                        <span class="question-number">01</span>
-                        <label class="question-title" for="topic">What do you want to research?</label>
-                        <p class="question-description">Start with a topic or question you would like to explore.</p>
-                        <input class="text-input" id="topic" name="topic" type="text" maxlength="300" placeholder="Applications of AI in healthcare" data-required>
+            <!-- Section 1: Modular Bento Grid (Questions 01, 02, 03, and 04) -->
+            <section class="question-step bento-grid is-active" data-step="0" aria-label="Questions 1 through 4">
+                <article class="question-card bento-wide primary-question-card">
+                    <span class="question-number">01</span>
+                    <label class="question-title" for="topic">What do you want to research?</label>
+                    <p class="question-description">Start with a topic or question you would like to explore, and choose your research depth inside the bar.</p>
 
-                        <div class="question-subsection">
-                            <p class="subsection-heading">Build on your research idea</p>
-                            <div class="question-subsection-grid">
-                            <article class="question-card">
-                                <span class="question-number">1.1</span>
-                                <label class="question-title" for="objective">What do you want to achieve through this research?</label>
-                                <p class="question-description">Tell us what you want the research to answer or accomplish.</p>
-                                <textarea class="text-input text-area" id="objective" name="objective" maxlength="1000" placeholder="Compare current AI diagnostic methods and their limitations." data-required></textarea>
-                            </article>
-
-                            <fieldset class="question-card choice-card">
-                                <legend class="question-title"><span class="question-number">1.2</span>How deeply should the research evaluate and challenge the evidence?</legend>
-                                <p class="question-description">Choose the level of critical analysis you prefer.</p>
-                                <div class="choice-list">
-                                    <label class="choice"><input type="radio" name="critical_analysis" value="descriptive_overview"><span>Descriptive overview — explain the topic</span></label>
-                                    <label class="choice"><input type="radio" name="critical_analysis" value="balanced_analysis" checked><span>Balanced analysis — compare benefits, risks, and limitations</span></label>
-                                    <label class="choice"><input type="radio" name="critical_analysis" value="deep_critical_evaluation"><span>Deep critical evaluation — assess evidence, conflicting findings, and research gaps</span></label>
-                                </div>
-                            </fieldset>
-
+                    <div class="topic-input-bar">
+                        <input class="text-input topic-bar-input" id="topic" name="topic" type="text" maxlength="300" autocomplete="off" placeholder="Applications of AI in healthcare" data-required>
+                        <div class="depth-picker inline-picker" id="depth-picker" data-radio-name="critical_analysis">
+                            <button class="depth-pill inline-picker-pill" id="depth-toggle-button" type="button" aria-expanded="false" aria-controls="depth-menu" title="Select research depth level">
+                                <span class="inline-picker-label" id="depth-toggle-label">Balanced</span>
+                                <svg class="depth-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </button>
+                            <div class="depth-menu inline-picker-menu" id="depth-menu" role="radiogroup" aria-label="Research depth level" hidden>
+                                <label class="depth-option">
+                                    <input type="radio" name="critical_analysis" value="descriptive_overview" data-short-label="Descriptive">
+                                    <span class="depth-option-copy">
+                                        <strong>Descriptive overview</strong>
+                                        <span class="depth-option-info">Explain the topic clearly.</span>
+                                    </span>
+                                    <span class="depth-option-check" aria-hidden="true">✓</span>
+                                </label>
+                                <label class="depth-option">
+                                    <input type="radio" name="critical_analysis" value="balanced_analysis" data-short-label="Balanced" checked>
+                                    <span class="depth-option-copy">
+                                        <strong>Balanced analysis</strong>
+                                        <span class="depth-option-info">Compare benefits, risks, and limits.</span>
+                                    </span>
+                                    <span class="depth-option-check" aria-hidden="true">✓</span>
+                                </label>
+                                <label class="depth-option">
+                                    <input type="radio" name="critical_analysis" value="deep_critical_evaluation" data-short-label="Deep critical">
+                                    <span class="depth-option-copy">
+                                        <strong>Deep critical evaluation</strong>
+                                        <span class="depth-option-info">Assess evidence, conflicts, and gaps.</span>
+                                    </span>
+                                    <span class="depth-option-check" aria-hidden="true">✓</span>
+                                </label>
                             </div>
                         </div>
-                    </article>
+                    </div>
+                </article>
 
-                    <fieldset class="question-card choice-card role-card">
-                        <legend class="question-title"><span class="question-number">02</span>What role should the AI adopt for this research?</legend>
-                        <p class="question-description">Choose the perspective that best fits your research.</p>
-                        <div class="choice-list role-choice-list">
-                            <label class="choice role-choice"><input type="radio" name="role" value="academic_researcher" data-required><span><strong>Academic researcher</strong><span class="role-description">Conduct evidence-based research and synthesize credible sources.</span></span></label>
-                            <label class="choice role-choice"><input type="radio" name="role" value="subject_matter_expert"><span><strong>Subject matter expert</strong><span class="role-description">Provide deep, specialized knowledge of the topic.</span></span></label>
-                            <label class="choice role-choice"><input type="radio" name="role" value="critical_analyst"><span><strong>Critical analyst</strong><span class="role-description">Compare viewpoints, challenge claims, and identify research gaps.</span></span></label>
-                            <label class="choice role-choice"><input type="radio" name="role" value="industry_analyst"><span><strong>Industry analyst</strong><span class="role-description">Focus on market trends, real-world applications, and industry insights.</span></span></label>
-                            <label class="choice role-choice"><input type="radio" name="role" value="science_communicator"><span><strong>Science communicator</strong><span class="role-description">Explain complex ideas clearly for easier understanding.</span></span></label>
-                            <label class="choice role-choice"><input type="radio" name="role" value="research_assistant"><span><strong>Research assistant</strong><span class="role-description">Organize information, summarize findings, and structure the report.</span></span></label>
-                            <label class="choice role-choice"><input type="radio" name="role" value="other" data-other-toggle="role-other"><span><strong>Other</strong><span class="role-description">Define a custom AI role.</span></span></label>
-                        </div>
-                        <input class="text-input conditional-input" id="role-other" name="role_other" type="text" maxlength="200" placeholder="Describe the custom AI role" data-required-when="role:other" hidden>
-                    </fieldset>
-                </section>
-
-                <section class="question-step" data-step="1" aria-label="Questions 3 through 6" hidden>
-                    <fieldset class="question-card choice-card output-card">
-                        <legend class="question-title"><span class="question-number">03</span>What would you like Researchable to generate?</legend>
-                        <p class="question-description">Select all the deliverables you need. Length options appear when you select a report or presentation.</p>
-                        <div class="choice-list">
-                            <label class="choice"><input type="checkbox" name="outputs" value="research_report" checked data-other-toggle="report-length"><span>Research report</span></label>
-                            <label class="choice"><input type="checkbox" name="outputs" value="presentation_slides" checked data-other-toggle="slide-length"><span>Presentation slides</span></label>
-                            <label class="choice"><input type="checkbox" name="outputs" value="executive_summary" checked><span>Executive summary</span></label>
-                            <label class="choice"><input type="checkbox" name="outputs" value="reference_list" checked><span>Reference list / bibliography</span></label>
-                        </div>
-                        <div class="nested-question-grid">
-                            <fieldset class="nested-question choice-card" id="report-length">
-                                <legend class="question-title"><span class="question-number">3.1</span>How detailed should the report be?</legend>
-                                <p class="question-description">Choose a target length for the research report.</p>
-                                <div class="choice-list">
-                                    <label class="choice"><input type="radio" name="report_word_count" value="brief"><span>Brief — 500 words</span></label>
-                                    <label class="choice"><input type="radio" name="report_word_count" value="standard"><span>Standard — 1,000 words</span></label>
-                                    <label class="choice"><input type="radio" name="report_word_count" value="detailed" checked><span>Detailed — 1,500 words</span></label>
-                                    <label class="choice"><input type="radio" name="report_word_count" value="comprehensive"><span>Comprehensive — 2,500 words</span></label>
-                                    <label class="choice"><input type="radio" name="report_word_count" value="custom" data-other-toggle="report-word-count-custom"><span>Other / custom length</span></label>
-                                </div>
-                                <input class="text-input conditional-input" id="report-word-count-custom" name="report_word_count_custom" type="number" min="1" max="50000" placeholder="What length do you desire? (words)" data-required-when="report_word_count:custom" hidden>
-                            </fieldset>
-                            <fieldset class="nested-question choice-card" id="slide-length">
-                                <legend class="question-title"><span class="question-number">3.2</span>How many slides should the presentation contain?</legend>
-                                <p class="question-description">Choose a target size for the presentation.</p>
-                                <div class="choice-list">
-                                    <label class="choice"><input type="radio" name="slide_count" value="quick_overview"><span>5 slides — quick overview</span></label>
-                                    <label class="choice"><input type="radio" name="slide_count" value="standard_presentation" checked><span>8 slides — standard presentation</span></label>
-                                    <label class="choice"><input type="radio" name="slide_count" value="detailed_presentation"><span>12 slides — detailed presentation</span></label>
-                                    <label class="choice"><input type="radio" name="slide_count" value="comprehensive_presentation"><span>15 slides — comprehensive presentation</span></label>
-                                    <label class="choice"><input type="radio" name="slide_count" value="custom" data-other-toggle="slide-count-custom"><span>Other / custom count</span></label>
-                                </div>
-                                <input class="text-input conditional-input" id="slide-count-custom" name="slide_count_custom" type="number" min="1" max="100" placeholder="How many slides do you want?" data-required-when="slide_count:custom" hidden>
-                            </fieldset>
-                        </div>
-                    </fieldset>
-                    <fieldset class="question-card choice-card scope-card">
-                        <legend class="question-title"><span class="question-number">06</span>Which aspects should the research cover?</legend>
-                        <p class="question-description">Select all that apply.</p>
-                        <div class="choice-list">
-                            <label class="choice"><input type="checkbox" name="scope" value="fundamental_background" checked><span>Fundamental and background</span></label>
-                            <label class="choice"><input type="checkbox" name="scope" value="current_developments" checked><span>Current developments</span></label>
-                            <label class="choice"><input type="checkbox" name="scope" value="applications_use_cases"><span>Applications and use cases</span></label>
-                            <label class="choice"><input type="checkbox" name="scope" value="benefits_opportunities"><span>Benefits and opportunities</span></label>
-                            <label class="choice"><input type="checkbox" name="scope" value="challenges_limitations"><span>Challenges and limitations</span></label>
-                            <label class="choice"><input type="checkbox" name="scope" value="case_studies" checked><span>Case studies and real-world examples</span></label>
-                            <label class="choice"><input type="checkbox" name="scope" value="future_trends" checked><span>Future trends</span></label>
-                            <label class="choice"><input type="checkbox" name="scope" value="other" data-other-toggle="scope-other"><span>Other aspect</span></label>
-                        </div>
-                        <input class="text-input conditional-input" id="scope-other" name="scope_other" type="text" maxlength="200" placeholder="Specify another aspect to cover" data-required-when="scope:other" hidden>
-                    </fieldset>
-                </section>
-
-                <section class="question-step" data-step="2" aria-label="Questions 7 and 8" hidden>
-                    <fieldset class="question-card choice-card">
-                        <legend class="question-title"><span class="question-number">07</span>Who is this research intended for?</legend>
-                        <p class="question-description">Choose the audience that best fits your needs.</p>
-                        <div class="choice-list">
-                            <label class="choice"><input type="radio" name="audience" value="school_students" data-required><span>School students</span></label>
-                            <label class="choice"><input type="radio" name="audience" value="undergraduate_students"><span>Undergraduate students</span></label>
-                            <label class="choice"><input type="radio" name="audience" value="postgraduate_students"><span>Postgraduate students</span></label>
-                            <label class="choice"><input type="radio" name="audience" value="researchers_experts"><span>Researchers / experts</span></label>
-                            <label class="choice"><input type="radio" name="audience" value="general_audience"><span>General audience</span></label>
-                            <label class="choice"><input type="radio" name="audience" value="business_professionals"><span>Business / industry professionals</span></label>
-                            <label class="choice"><input type="radio" name="audience" value="other" data-other-toggle="audience-other"><span>Other</span></label>
-                        </div>
-                        <input class="text-input conditional-input" id="audience-other" name="audience_other" type="text" maxlength="200" placeholder="Describe your intended audience" data-required-when="audience:other" hidden>
-                    </fieldset>
-                    <fieldset class="question-card choice-card">
-                        <legend class="question-title"><span class="question-number">08</span>What kinds of sources should support the research?</legend>
+                <!-- Left Bento Stack: Question 02 (Sources) + Question 03 (Audience) -->
+                <div class="bento-left-stack">
+                    <!-- Question 02: Sources (opens downwards) -->
+                    <fieldset class="question-card choice-card sources-card">
+                        <legend class="question-title"><span class="question-number">02</span>What kinds of sources should support the research?</legend>
                         <p class="question-description">Select all the source types you would like us to prioritize.</p>
-                        <div class="choice-list">
-                            <label class="choice"><input type="checkbox" name="evidence" value="peer_reviewed_papers"><span>Peer-reviewed research papers</span></label>
-                            <label class="choice"><input type="checkbox" name="evidence" value="academic_books_reviews"><span>Academic books and review articles</span></label>
-                            <label class="choice"><input type="checkbox" name="evidence" value="government_reports"><span>Government and official reports</span></label>
-                            <label class="choice"><input type="checkbox" name="evidence" value="industry_reports"><span>Industry reports and statistics</span></label>
-                            <label class="choice"><input type="checkbox" name="evidence" value="reputable_news"><span>Reputable news sources</span></label>
-                            <label class="choice"><input type="checkbox" name="evidence" value="case_studies"><span>Case studies and documented examples</span></label>
-                            <label class="choice"><input type="checkbox" name="evidence" value="other" data-other-toggle="evidence-other"><span>Other source type</span></label>
+
+                        <div class="inline-picker multi-picker" id="evidence-picker" data-checkbox-name="evidence" data-placeholder="Select source types">
+                            <button class="inline-picker-pill multi-picker-trigger" id="evidence-toggle-button" type="button" aria-expanded="false" aria-controls="evidence-menu">
+                                <span class="inline-picker-label" id="evidence-toggle-label">Select source types</span>
+                                <svg class="depth-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </button>
+
+                            <div class="inline-picker-menu multi-picker-menu" id="evidence-menu" role="group" aria-label="Preferred source types" hidden>
+                                <label class="depth-option">
+                                    <input type="checkbox" name="evidence" value="peer_reviewed_papers" data-short-label="Peer-reviewed papers">
+                                    <span class="depth-option-copy">
+                                        <strong>Peer-reviewed research papers</strong>
+                                        <span class="depth-option-info">Academic journals and vetted studies.</span>
+                                    </span>
+                                    <span class="depth-option-check" aria-hidden="true">✓</span>
+                                </label>
+                                <label class="depth-option">
+                                    <input type="checkbox" name="evidence" value="academic_books_reviews" data-short-label="Academic books">
+                                    <span class="depth-option-copy">
+                                        <strong>Academic books and review articles</strong>
+                                        <span class="depth-option-info">Textbooks and literature syntheses.</span>
+                                    </span>
+                                    <span class="depth-option-check" aria-hidden="true">✓</span>
+                                </label>
+                                <label class="depth-option">
+                                    <input type="checkbox" name="evidence" value="government_reports" data-short-label="Government reports">
+                                    <span class="depth-option-copy">
+                                        <strong>Government and official reports</strong>
+                                        <span class="depth-option-info">Policy papers and public data.</span>
+                                    </span>
+                                    <span class="depth-option-check" aria-hidden="true">✓</span>
+                                </label>
+                                <label class="depth-option">
+                                    <input type="checkbox" name="evidence" value="industry_reports" data-short-label="Industry reports">
+                                    <span class="depth-option-copy">
+                                        <strong>Industry reports and statistics</strong>
+                                        <span class="depth-option-info">Market analyses and benchmarks.</span>
+                                    </span>
+                                    <span class="depth-option-check" aria-hidden="true">✓</span>
+                                </label>
+                                <label class="depth-option">
+                                    <input type="checkbox" name="evidence" value="reputable_news" data-short-label="Reputable news">
+                                    <span class="depth-option-copy">
+                                        <strong>Reputable news sources</strong>
+                                        <span class="depth-option-info">Recent reporting and current events.</span>
+                                    </span>
+                                    <span class="depth-option-check" aria-hidden="true">✓</span>
+                                </label>
+                                <label class="depth-option">
+                                    <input type="checkbox" name="evidence" value="case_studies" data-short-label="Case studies">
+                                    <span class="depth-option-copy">
+                                        <strong>Case studies and documented examples</strong>
+                                        <span class="depth-option-info">Real-world implementations and outcomes.</span>
+                                    </span>
+                                    <span class="depth-option-check" aria-hidden="true">✓</span>
+                                </label>
+                                <label class="depth-option">
+                                    <input type="checkbox" name="evidence" value="other" data-short-label="Other source" data-other-toggle="evidence-other">
+                                    <span class="depth-option-copy">
+                                        <strong>Other source type</strong>
+                                        <span class="depth-option-info">Specify a custom preferred source.</span>
+                                    </span>
+                                    <span class="depth-option-check" aria-hidden="true">✓</span>
+                                </label>
+                            </div>
                         </div>
+
+                        <div class="selected-tags" id="evidence-selected-tags" aria-live="polite"></div>
                         <input class="text-input conditional-input" id="evidence-other" name="evidence_other" type="text" maxlength="200" placeholder="Specify a preferred source type" data-required-when="evidence:other" hidden>
                     </fieldset>
-                </section>
 
-                <div class="questionnaire-footer">
-                    <button class="button button-secondary" id="previous-button" type="button" hidden>Previous</button>
-                    <span class="form-hint">Your answers are saved when you finish.</span>
-                    <button class="button button-primary" id="next-button" type="button">Next</button>
-                    <button class="button button-primary" id="submit-button" type="submit" hidden>Submit</button>
+                    <!-- Question 03: Audience (opens upwards so it never clips off-screen) -->
+                    <fieldset class="question-card choice-card audience-card">
+                        <legend class="question-title"><span class="question-number">03</span>Who is this research intended for?</legend>
+                        <p class="question-description">Choose the audience that best fits your needs.</p>
+
+                        <div class="inline-picker multi-picker upward-picker" id="audience-picker" data-radio-name="audience" data-placeholder="Select target audience">
+                            <button class="inline-picker-pill multi-picker-trigger" id="audience-toggle-button" type="button" aria-expanded="false" aria-controls="audience-menu">
+                                <span class="inline-picker-label" id="audience-toggle-label">Select target audience</span>
+                                <svg class="depth-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </button>
+
+                            <div class="inline-picker-menu upward-picker-menu" id="audience-menu" role="radiogroup" aria-label="Intended audience" hidden>
+                                <label class="depth-option">
+                                    <input type="radio" name="audience" value="school_students" data-short-label="School students" data-required>
+                                    <span class="depth-option-copy">
+                                        <strong>School students</strong>
+                                        <span class="depth-option-info">Clear, foundational explanations.</span>
+                                    </span>
+                                    <span class="depth-option-check" aria-hidden="true">✓</span>
+                                </label>
+                                <label class="depth-option">
+                                    <input type="radio" name="audience" value="undergraduate_students" data-short-label="Undergraduate students">
+                                    <span class="depth-option-copy">
+                                        <strong>Undergraduate students</strong>
+                                        <span class="depth-option-info">Structured college-level depth.</span>
+                                    </span>
+                                    <span class="depth-option-check" aria-hidden="true">✓</span>
+                                </label>
+                                <label class="depth-option">
+                                    <input type="radio" name="audience" value="postgraduate_students" data-short-label="Postgraduate students">
+                                    <span class="depth-option-copy">
+                                        <strong>Postgraduate students</strong>
+                                        <span class="depth-option-info">Advanced academic rigor and detail.</span>
+                                    </span>
+                                    <span class="depth-option-check" aria-hidden="true">✓</span>
+                                </label>
+                                <label class="depth-option">
+                                    <input type="radio" name="audience" value="researchers_experts" data-short-label="Researchers / experts">
+                                    <span class="depth-option-copy">
+                                        <strong>Researchers / experts</strong>
+                                        <span class="depth-option-info">Technical precision and methodology focus.</span>
+                                    </span>
+                                    <span class="depth-option-check" aria-hidden="true">✓</span>
+                                </label>
+                                <label class="depth-option">
+                                    <input type="radio" name="audience" value="general_audience" data-short-label="General audience">
+                                    <span class="depth-option-copy">
+                                        <strong>General audience</strong>
+                                        <span class="depth-option-info">Accessible, jargon-free overview.</span>
+                                    </span>
+                                    <span class="depth-option-check" aria-hidden="true">✓</span>
+                                </label>
+                                <label class="depth-option">
+                                    <input type="radio" name="audience" value="business_professionals" data-short-label="Business professionals">
+                                    <span class="depth-option-copy">
+                                        <strong>Business / industry professionals</strong>
+                                        <span class="depth-option-info">Actionable insights and practical impact.</span>
+                                    </span>
+                                    <span class="depth-option-check" aria-hidden="true">✓</span>
+                                </label>
+                                <label class="depth-option">
+                                    <input type="radio" name="audience" value="other" data-short-label="Other audience" data-other-toggle="audience-other">
+                                    <span class="depth-option-copy">
+                                        <strong>Other</strong>
+                                        <span class="depth-option-info">Describe a custom target audience.</span>
+                                    </span>
+                                    <span class="depth-option-check" aria-hidden="true">✓</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <input class="text-input conditional-input" id="audience-other" name="audience_other" type="text" maxlength="200" placeholder="Describe your intended audience" data-required-when="audience:other" hidden>
+                    </fieldset>
                 </div>
-                <p class="step-error" id="step-error" role="alert" hidden></p>
-            </form>
-        {% endif %}
+
+                <!-- Question 04: AI Role -->
+                <fieldset class="question-card choice-card bento-tile role-card">
+                    <legend class="question-title"><span class="question-number">04</span>What role should the AI adopt for this research?</legend>
+                    <p class="question-description">Choose the perspective that best fits your research.</p>
+                    <div class="choice-list role-choice-list">
+                        <label class="choice role-choice"><input type="radio" name="role" value="academic_researcher" data-required><span><strong>Academic researcher</strong><span class="role-description">Conduct evidence-based research and synthesize credible sources.</span></span></label>
+                        <label class="choice role-choice"><input type="radio" name="role" value="subject_matter_expert"><span><strong>Subject matter expert</strong><span class="role-description">Provide deep, specialized knowledge of the topic.</span></span></label>
+                        <label class="choice role-choice"><input type="radio" name="role" value="critical_analyst"><span><strong>Critical analyst</strong><span class="role-description">Compare viewpoints, challenge claims, and identify research gaps.</span></span></label>
+                        <label class="choice role-choice"><input type="radio" name="role" value="industry_analyst"><span><strong>Industry analyst</strong><span class="role-description">Focus on market trends, real-world applications, and industry insights.</span></span></label>
+                        <label class="choice role-choice"><input type="radio" name="role" value="science_communicator"><span><strong>Science communicator</strong><span class="role-description">Explain complex ideas clearly for easier understanding.</span></span></label>
+                        <label class="choice role-choice"><input type="radio" name="role" value="research_assistant"><span><strong>Research assistant</strong><span class="role-description">Organize information, summarize findings, and structure the report.</span></span></label>
+                        <label class="choice role-choice"><input type="radio" name="role" value="other" data-other-toggle="role-other"><span><strong>Other</strong><span class="role-description">Define a custom AI role.</span></span></label>
+                    </div>
+                    <input class="text-input conditional-input" id="role-other" name="role_other" type="text" maxlength="200" placeholder="Describe the custom AI role" data-required-when="role:other" hidden>
+                </fieldset>
+            </section>
+
+            <!-- Section 2: Modular Bento Grid (Questions 05 and 06) -->
+            <section class="question-step bento-grid" data-step="1" aria-label="Questions 5 and 6" hidden>
+                <fieldset class="question-card choice-card bento-wide output-card">
+                    <legend class="question-title"><span class="question-number">05</span>What would you like Researchable to generate?</legend>
+                    <p class="question-description">Select all the deliverables you need, and adjust report length or slide count directly inside the tiles.</p>
+                    <div class="choice-list choice-grid-two output-choice-grid">
+                        <!-- Research report with inline length picker -->
+                        <div class="choice-tile-group">
+                            <div class="choice-tile choice-tile-with-picker">
+                                <label class="choice choice-main-label">
+                                    <input type="checkbox" name="outputs" value="research_report" checked data-other-toggle="report-length-picker">
+                                    <span>Research report</span>
+                                </label>
+                                <div class="depth-picker inline-picker" id="report-length-picker" data-radio-name="report_word_count" data-custom-input="report-word-count-custom" data-custom-unit="words">
+                                    <button class="depth-pill inline-picker-pill" type="button" aria-expanded="false" aria-controls="report-length-menu" title="Select report length">
+                                        <span class="inline-picker-label">1,500 words</span>
+                                        <svg class="depth-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <polyline points="6 9 12 15 18 9"></polyline>
+                                        </svg>
+                                    </button>
+                                    <div class="depth-menu inline-picker-menu" id="report-length-menu" role="radiogroup" aria-label="Report length" hidden>
+                                        <label class="depth-option">
+                                            <input type="radio" name="report_word_count" value="brief" data-short-label="500 words">
+                                            <span class="depth-option-copy">
+                                                <strong>Brief</strong>
+                                                <span class="depth-option-info">500 words — concise summary.</span>
+                                            </span>
+                                            <span class="depth-option-check" aria-hidden="true">✓</span>
+                                        </label>
+                                        <label class="depth-option">
+                                            <input type="radio" name="report_word_count" value="standard" data-short-label="1,000 words">
+                                            <span class="depth-option-copy">
+                                                <strong>Standard</strong>
+                                                <span class="depth-option-info">1,000 words — balanced detail.</span>
+                                            </span>
+                                            <span class="depth-option-check" aria-hidden="true">✓</span>
+                                        </label>
+                                        <label class="depth-option">
+                                            <input type="radio" name="report_word_count" value="detailed" data-short-label="1,500 words" checked>
+                                            <span class="depth-option-copy">
+                                                <strong>Detailed</strong>
+                                                <span class="depth-option-info">1,500 words — thorough coverage.</span>
+                                            </span>
+                                            <span class="depth-option-check" aria-hidden="true">✓</span>
+                                        </label>
+                                        <label class="depth-option">
+                                            <input type="radio" name="report_word_count" value="comprehensive" data-short-label="2,500 words">
+                                            <span class="depth-option-copy">
+                                                <strong>Comprehensive</strong>
+                                                <span class="depth-option-info">2,500 words — deep-dive report.</span>
+                                            </span>
+                                            <span class="depth-option-check" aria-hidden="true">✓</span>
+                                        </label>
+                                        <label class="depth-option">
+                                            <input type="radio" name="report_word_count" value="custom" data-short-label="Custom" data-other-toggle="report-word-count-custom">
+                                            <span class="depth-option-copy">
+                                                <strong>Custom length</strong>
+                                                <span class="depth-option-info">Set your own word count.</span>
+                                            </span>
+                                            <span class="depth-option-check" aria-hidden="true">✓</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <input class="text-input conditional-input tile-conditional-input" id="report-word-count-custom" name="report_word_count_custom" type="number" min="1" max="50000" placeholder="Enter desired word count (e.g. 2000)" data-required-when="report_word_count:custom" hidden>
+                        </div>
+
+                        <!-- Presentation slides with inline slide count picker -->
+                        <div class="choice-tile-group">
+                            <div class="choice-tile choice-tile-with-picker">
+                                <label class="choice choice-main-label">
+                                    <input type="checkbox" name="outputs" value="presentation_slides" checked data-other-toggle="slide-length-picker">
+                                    <span>Presentation slides</span>
+                                </label>
+                                <div class="depth-picker inline-picker" id="slide-length-picker" data-radio-name="slide_count" data-custom-input="slide-count-custom" data-custom-unit="slides">
+                                    <button class="depth-pill inline-picker-pill" type="button" aria-expanded="false" aria-controls="slide-length-menu" title="Select slide count">
+                                        <span class="inline-picker-label">8 slides</span>
+                                        <svg class="depth-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <polyline points="6 9 12 15 18 9"></polyline>
+                                        </svg>
+                                    </button>
+                                    <div class="depth-menu inline-picker-menu" id="slide-length-menu" role="radiogroup" aria-label="Presentation slide count" hidden>
+                                        <label class="depth-option">
+                                            <input type="radio" name="slide_count" value="quick_overview" data-short-label="5 slides">
+                                            <span class="depth-option-copy">
+                                                <strong>5 slides</strong>
+                                                <span class="depth-option-info">Quick overview deck.</span>
+                                            </span>
+                                            <span class="depth-option-check" aria-hidden="true">✓</span>
+                                        </label>
+                                        <label class="depth-option">
+                                            <input type="radio" name="slide_count" value="standard_presentation" data-short-label="8 slides" checked>
+                                            <span class="depth-option-copy">
+                                                <strong>8 slides</strong>
+                                                <span class="depth-option-info">Standard presentation deck.</span>
+                                            </span>
+                                            <span class="depth-option-check" aria-hidden="true">✓</span>
+                                        </label>
+                                        <label class="depth-option">
+                                            <input type="radio" name="slide_count" value="detailed_presentation" data-short-label="12 slides">
+                                            <span class="depth-option-copy">
+                                                <strong>12 slides</strong>
+                                                <span class="depth-option-info">Detailed presentation deck.</span>
+                                            </span>
+                                            <span class="depth-option-check" aria-hidden="true">✓</span>
+                                        </label>
+                                        <label class="depth-option">
+                                            <input type="radio" name="slide_count" value="comprehensive_presentation" data-short-label="15 slides">
+                                            <span class="depth-option-copy">
+                                                <strong>15 slides</strong>
+                                                <span class="depth-option-info">Comprehensive full deck.</span>
+                                            </span>
+                                            <span class="depth-option-check" aria-hidden="true">✓</span>
+                                        </label>
+                                        <label class="depth-option">
+                                            <input type="radio" name="slide_count" value="custom" data-short-label="Custom" data-other-toggle="slide-count-custom">
+                                            <span class="depth-option-copy">
+                                                <strong>Custom count</strong>
+                                                <span class="depth-option-info">Set your own number of slides.</span>
+                                            </span>
+                                            <span class="depth-option-check" aria-hidden="true">✓</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <input class="text-input conditional-input tile-conditional-input" id="slide-count-custom" name="slide_count_custom" type="number" min="1" max="100" placeholder="Enter desired slide count (e.g. 10)" data-required-when="slide_count:custom" hidden>
+                        </div>
+
+                        <label class="choice choice-tile"><input type="checkbox" name="outputs" value="executive_summary" checked><span>Executive summary</span></label>
+                        <label class="choice choice-tile"><input type="checkbox" name="outputs" value="reference_list" checked><span>Reference list / bibliography</span></label>
+                    </div>
+                </fieldset>
+
+                <fieldset class="question-card choice-card bento-wide scope-card">
+                    <legend class="question-title"><span class="question-number">06</span>Which aspects should the research cover?</legend>
+                    <p class="question-description">Select all that apply.</p>
+                    <div class="choice-list choice-grid-two">
+                        <label class="choice choice-tile"><input type="checkbox" name="scope" value="fundamental_background" checked><span>Fundamental and background</span></label>
+                        <label class="choice choice-tile"><input type="checkbox" name="scope" value="current_developments" checked><span>Current developments</span></label>
+                        <label class="choice choice-tile"><input type="checkbox" name="scope" value="applications_use_cases"><span>Applications and use cases</span></label>
+                        <label class="choice choice-tile"><input type="checkbox" name="scope" value="benefits_opportunities"><span>Benefits and opportunities</span></label>
+                        <label class="choice choice-tile"><input type="checkbox" name="scope" value="challenges_limitations"><span>Challenges and limitations</span></label>
+                        <label class="choice choice-tile"><input type="checkbox" name="scope" value="case_studies" checked><span>Case studies and real-world examples</span></label>
+                        <label class="choice choice-tile"><input type="checkbox" name="scope" value="future_trends" checked><span>Future trends</span></label>
+                        <label class="choice choice-tile"><input type="checkbox" name="scope" value="other" data-other-toggle="scope-other"><span>Other aspect</span></label>
+                    </div>
+                    <input class="text-input conditional-input" id="scope-other" name="scope_other" type="text" maxlength="200" placeholder="Specify another aspect to cover" data-required-when="scope:other" hidden>
+                </fieldset>
+            </section>
+
+            <div class="questionnaire-footer">
+                <button class="button button-secondary" id="previous-button" type="button" hidden>Previous</button>
+                <span class="form-hint">Your answers are saved when you finish.</span>
+                <button class="button button-primary" id="next-button" type="button">Next</button>
+                <button class="button button-primary" id="submit-button" type="submit" hidden>Submit</button>
+            </div>
+            <p class="step-error" id="step-error" role="alert" hidden></p>
+        </form>
     </main>
 
     <footer class="site-footer">
         <a class="brand brand-footer" href="{% url 'home_page' %}">
             <span class="brand-mark" aria-hidden="true">R</span>
-            <span>ResearchFlow</span>
+            <span>Researchable</span>
         </a>
         <p>Make room for the ideas that matter.</p>
     </footer>
-    <script src="{% static 'questionnaire.js' %}" defer></script>
+    {% endif %}
+
+    <!-- Kinetic Paper & Ink Weaver Waiting Screen (Theme-Aware) -->
+    <div class="weaver-overlay{% if submitted %} is-visible{% endif %}" id="weaver-overlay" aria-live="polite" aria-busy="true"{% if not submitted %} hidden{% endif %}>
+        <div class="weaver-stage-box">
+            <div class="weaver-glow" aria-hidden="true"></div>
+            <div class="weaver-stack" aria-hidden="true">
+                <div class="weaver-sheet weaver-sheet-back">
+                    <span class="weaver-line w-long"></span>
+                    <span class="weaver-line w-med"></span>
+                    <span class="weaver-line w-short"></span>
+                </div>
+                <div class="weaver-sheet weaver-sheet-mid">
+                    <span class="weaver-line w-med"></span>
+                    <span class="weaver-line w-long"></span>
+                    <span class="weaver-line w-med"></span>
+                </div>
+                <div class="weaver-sheet weaver-sheet-front">
+                    <span class="weaver-ink-bar"></span>
+                    <span class="weaver-line w-long"></span>
+                    <span class="weaver-line w-long"></span>
+                    <span class="weaver-line w-med"></span>
+                    <span class="weaver-line w-short"></span>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="weaver-headline" id="weaver-headline">Weaving your findings into a clear narrative<span class="weaver-dot" aria-hidden="true">.</span></h2>
+        <p class="weaver-step-label" id="weaver-step-label">Step 1 of 5 — Analyzing your research brief</p>
+
+        <div class="weaver-progress-wrap">
+            <div class="weaver-progress-track">
+                <span class="weaver-progress-fill" id="weaver-progress-fill"></span>
+            </div>
+            <span class="weaver-percent" id="weaver-percent">18%</span>
+        </div>
+
+        <noscript>
+            <p style="margin-top: 24px;"><a class="button button-primary" href="{% url 'research_output' %}">Continue to research output</a></p>
+        </noscript>
+    </div>
+
+    <script>
+        (function () {
+            if (localStorage.getItem("researchable-theme") === "dark") {
+                document.documentElement.setAttribute("data-theme", "dark");
+            }
+
+            const btn = document.getElementById("theme-toggle");
+            if (btn) {
+                const label = btn.querySelector(".theme-toggle-text");
+                function syncLabel() {
+                    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+                    label.textContent = isDark ? "Light mode" : "Dark mode";
+                    btn.setAttribute("aria-pressed", String(isDark));
+                }
+                btn.addEventListener("click", () => {
+                    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+                    if (isDark) {
+                        document.documentElement.removeAttribute("data-theme");
+                        localStorage.setItem("researchable-theme", "light");
+                    } else {
+                        document.documentElement.setAttribute("data-theme", "dark");
+                        localStorage.setItem("researchable-theme", "dark");
+                    }
+                    syncLabel();
+                });
+                syncLabel();
+            }
+
+            const overlay = document.getElementById("weaver-overlay");
+            const stepLabel = document.getElementById("weaver-step-label");
+            const progressFill = document.getElementById("weaver-progress-fill");
+            const percentEl = document.getElementById("weaver-percent");
+            let stageTimer = null;
+
+            const stages = [
+                { text: "Step 1 of 5 — Analyzing your research brief", pct: 18 },
+                { text: "Step 2 of 5 — Gathering credible sources", pct: 38 },
+                { text: "Step 3 of 5 — Weaving key findings into a narrative", pct: 60 },
+                { text: "Step 4 of 5 — Designing presentation slides", pct: 80 },
+                { text: "Step 5 of 5 — Polishing references and layout", pct: 94 },
+            ];
+
+            function startWeaver() {
+                if (!overlay || stageTimer) return;
+                if (localStorage.getItem("researchable-theme") === "dark") {
+                    document.documentElement.setAttribute("data-theme", "dark");
+                } else {
+                    document.documentElement.removeAttribute("data-theme");
+                }
+
+                overlay.hidden = false;
+                requestAnimationFrame(() => overlay.classList.add("is-visible"));
+
+                let stageIdx = 0;
+                const applyStage = (item) => {
+                    if (stepLabel) stepLabel.textContent = item.text;
+                    if (progressFill) progressFill.style.width = `${item.pct}%`;
+                    if (percentEl) percentEl.textContent = `${item.pct}%`;
+                };
+                applyStage(stages[0]);
+
+                stageTimer = setInterval(() => {
+                    if (stageIdx < stages.length - 1) {
+                        stageIdx += 1;
+                        applyStage(stages[stageIdx]);
+                    }
+                }, 2600);
+            }
+
+            const isSubmitted = {% if submitted %}true{% else %}false{% endif %};
+
+            if (isSubmitted) {
+                startWeaver();
+                requestAnimationFrame(() => {
+                    window.location.replace("{% url 'research_output' %}");
+                });
+            } else {
+                const form = document.getElementById("questionnaire-form");
+                if (form) {
+                    form.addEventListener("submit", (event) => {
+                        setTimeout(() => {
+                            if (!event.defaultPrevented) {
+                                startWeaver();
+                            }
+                        }, 0);
+                    });
+                }
+
+                window.addEventListener("pageshow", () => {
+                    if (overlay) {
+                        overlay.classList.remove("is-visible");
+                        overlay.hidden = true;
+                    }
+                    if (stageTimer) {
+                        clearInterval(stageTimer);
+                        stageTimer = null;
+                    }
+                });
+            }
+        })();
+    </script>
+    {% if not submitted %}
+    <script src="{% static 'questionnaire.js' %}?v=15" defer></script>
+    {% endif %}
 </body>
 </html>

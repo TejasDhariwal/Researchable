@@ -6,112 +6,538 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Review your research summary, detailed findings, sources, and presentation.">
     <title>{{ title }} | Researchable</title>
-    <link rel="stylesheet" href="{% static 'home_page.css' %}">
-    <link rel="stylesheet" href="{% static 'research_output.css' %}">
+    <script>
+        (function () {
+            if (localStorage.getItem("researchable-theme") === "dark") {
+                document.documentElement.setAttribute("data-theme", "dark");
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="{% static 'home_page.css' %}?v=13">
+    <link rel="stylesheet" href="{% static 'research_output.css' %}?v=13">
 </head>
-<body>
+<body class="output-page">
     <!-- Site navigation -->
     <header class="site-header">
         <a class="brand" href="{% url 'home_page' %}" aria-label="Researchable home">
             <span class="brand-mark" aria-hidden="true">R</span>
             <span>Researchable</span>
         </a>
-        <a class="nav-link" href="{% url 'home_page' %}">Back to home</a>
+        <div class="header-actions">
+            <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch color theme">
+                <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+                <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+                <span class="theme-toggle-text">Dark mode</span>
+            </button>
+            <a class="back-home-btn" href="{% url 'home_page' %}">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span>Back to home</span>
+            </a>
+        </div>
     </header>
 
-    <main class="research-output">
-        <!-- Report title and introduction -->
-        <section class="output-heading" aria-labelledby="output-title">
-            <p class="eyebrow"><span aria-hidden="true"></span> Your research brief</p>
-            <h1 id="output-title">{{ title }}</h1>
-            <p class="output-intro">A considered overview of the key findings, supporting sources, and next steps.</p>
-        </section>
-
-        <!-- Executive summary -->
-        <section class="summary-card" aria-labelledby="summary-title">
-            <p class="section-kicker">At a glance</p>
-            <h2 id="summary-title">Executive summary</h2>
-            <p class="summary-copy">{{ executive_summary }}</p>
-        </section>
-
-        <!-- Detailed research findings -->
-        <section class="report-section" aria-labelledby="report-title">
-            <div class="section-heading">
-                <p class="section-kicker">The evidence</p>
-                <h2 id="report-title">Detailed research</h2>
-            </div>
-
-            <div class="report-sections">
-                {% for report_section in report_sections %}
-                    <article class="finding-card">
-                        <h3>{{ report_section.heading }}</h3>
-                        <ol class="finding-list">
-                            {% for pointer in report_section.content %}
-                                <li>{{ pointer }}</li>
-                            {% endfor %}
-                        </ol>
-
-                        <div class="source-list">
-                            <h4>Sources for this section</h4>
-                            <ul>
-                                {% for source_url in report_section.source_urls %}
-                                    <li><a href="{{ source_url }}">{{ source_url }}</a></li>
-                                {% endfor %}
-                            </ul>
-                        </div>
-                    </article>
-                {% endfor %}
-            </div>
-        </section>
-
-        <!-- Research limitations -->
-        <section class="limitations-card" aria-labelledby="limitations-title">
-            <p class="section-kicker">Context to keep in mind</p>
-            <h2 id="limitations-title">Limitations</h2>
-            <ul>
-                {% for limitation in limitations %}
-                    <li>{{ limitation }}</li>
-                {% endfor %}
-            </ul>
-        </section>
-
-        <!-- Full reference list -->
-        <section class="references-section" aria-labelledby="references-title">
-            <div class="section-heading">
-                <p class="section-kicker">Explore further</p>
-                <h2 id="references-title">References</h2>
-            </div>
-            <div class="references-table-wrap">
-                <table class="references-table">
-                    <thead>
-                        <tr>
-                            <th scope="col">Title</th>
-                            <th scope="col">URL</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for reference in references %}
-                            <tr>
-                                <td>{{ reference.title }}</td>
-                                <td><a href="{{ reference.url }}">{{ reference.url }}</a></td>
-                            </tr>
+    <main class="output-workspace">
+        <!-- Sticky Editorial Sidebar -->
+        <aside class="output-sidebar" aria-label="Report navigation and actions">
+            <div class="sidebar-card">
+                <p class="sidebar-kicker">Table of contents</p>
+                <nav class="toc-nav" id="toc-nav">
+                    <a class="toc-link is-active" href="#summary-section">Executive summary</a>
+                    <a class="toc-link" href="#findings-section">Detailed findings</a>
+                    <div class="toc-sublinks">
+                        {% for report_section in report_sections %}
+                            <a class="toc-sublink" href="#finding-{{ forloop.counter }}">
+                                <span>0{{ forloop.counter }}</span>
+                                {{ report_section.heading }}
+                            </a>
                         {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </section>
+                    </div>
+                    <a class="toc-link" href="#ppt-preview-section">Presentation preview</a>
+                    <a class="toc-link" href="#limitations-section">Limitations</a>
+                    <a class="toc-link" href="#references-section">References</a>
+                </nav>
 
-        <!-- Presentation download -->
-        <section class="presentation-card" aria-labelledby="presentation-title">
-            <div>
-                <p class="section-kicker">Ready to share</p>
-                <h2 id="presentation-title">Take the findings into your next presentation.</h2>
-                <p>Your slide deck brings the research into a clear, presentation-ready format.</p>
+                <div class="sidebar-divider"></div>
+
+                <div class="sidebar-actions">
+                    <a class="button button-primary sidebar-download-btn" href="{% url 'download_presentation' %}">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        <span>Download (.pptx)</span>
+                    </a>
+                    <div class="sidebar-utility-row">
+                        <button class="utility-btn" id="copy-summary-btn" type="button" title="Copy executive summary">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            <span id="copy-summary-label">Copy brief</span>
+                        </button>
+                        <button class="utility-btn" id="print-report-btn" type="button" title="Print or save as PDF">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                                <rect x="6" y="14" width="12" height="8"></rect>
+                            </svg>
+                            <span>Save PDF</span>
+                        </button>
+                    </div>
+                </div>
             </div>
-            <a class="button button-primary download-button" href="{% url 'download_presentation' %}">
-                Download presentation <span aria-hidden="true">(.pptx)</span>
-            </a>
-        </section>
+        </aside>
+
+        <!-- Main Editorial Reading Column -->
+        <div class="output-main">
+            <!-- Report title and metadata -->
+            <section class="output-heading" aria-labelledby="output-title">
+                <p class="eyebrow"><span aria-hidden="true"></span> Your research brief</p>
+                <h1 id="output-title">{{ title }}</h1>
+                <p class="output-intro">A considered overview of the key findings, supporting sources, and presentation slides.</p>
+                <div class="output-meta-strip">
+                    <span class="meta-pill" id="reading-time-pill">Reading time</span>
+                    <span class="meta-pill">{{ report_sections|length }} sections</span>
+                    <span class="meta-pill">{{ references|length }} sources</span>
+                </div>
+            </section>
+
+            <!-- 1. Executive summary -->
+            <section class="summary-card scroll-target" id="summary-section" aria-labelledby="summary-title">
+                <p class="section-kicker">At a glance</p>
+                <h2 id="summary-title">Executive summary</h2>
+                <p class="summary-copy" id="summary-copy">{{ executive_summary }}</p>
+            </section>
+
+            <!-- 2. Detailed research findings -->
+            <section class="report-section scroll-target" id="findings-section" aria-labelledby="report-title">
+                <div class="section-heading">
+                    <p class="section-kicker">The evidence</p>
+                    <h2 id="report-title">Detailed research</h2>
+                </div>
+
+                <div class="report-sections">
+                    {% for report_section in report_sections %}
+                        <article class="finding-card scroll-target" id="finding-{{ forloop.counter }}">
+                            <div class="finding-header">
+                                <span class="finding-badge">0{{ forloop.counter }}</span>
+                                <h3>{{ report_section.heading }}</h3>
+                            </div>
+                            <ol class="finding-list">
+                                {% for pointer in report_section.content %}
+                                    <li>{{ pointer }}</li>
+                                {% endfor %}
+                            </ol>
+
+                            {% if report_section.source_urls %}
+                                <details class="source-drawer">
+                                    <summary class="source-drawer-toggle">
+                                        <span>Sources for this section ({{ report_section.source_urls|length }})</span>
+                                        <svg class="drawer-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <polyline points="6 9 12 15 18 9"></polyline>
+                                        </svg>
+                                    </summary>
+                                    <div class="source-chips">
+                                        {% for source_url in report_section.source_urls %}
+                                            <a class="source-chip" href="{{ source_url }}" target="_blank" rel="noopener noreferrer" data-raw-url="{{ source_url }}">
+                                                <span class="source-chip-label">{{ source_url }}</span>
+                                                <span aria-hidden="true">↗</span>
+                                            </a>
+                                        {% endfor %}
+                                    </div>
+                                </details>
+                            {% endif %}
+                        </article>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- 3. Interactive Presentation Preview -->
+            <section class="ppt-preview-card scroll-target" id="ppt-preview-section" aria-labelledby="ppt-preview-title">
+                <div class="ppt-preview-header">
+                    <div>
+                        <p class="section-kicker">Interactive deck</p>
+                        <h2 id="ppt-preview-title">Presentation preview</h2>
+                    </div>
+                    <div class="ppt-toolbar">
+                        <span class="slide-counter" id="slide-counter">1 / 1</span>
+                        <button class="ppt-icon-btn" id="ppt-fullscreen-btn" type="button" title="Toggle fullscreen preview" aria-label="Toggle fullscreen preview">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="15 3 21 3 21 9"></polyline>
+                                <polyline points="9 21 3 21 3 15"></polyline>
+                                <line x1="21" y1="3" x2="14" y2="10"></line>
+                                <line x1="3" y1="21" x2="10" y2="14"></line>
+                            </svg>
+                            <span id="ppt-fullscreen-label">Fullscreen</span>
+                        </button>
+                        <a class="button button-primary ppt-mini-download" href="{% url 'download_presentation' %}">
+                            Download .pptx
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 16:9 Slide Stage -->
+                <div class="ppt-stage-shell" id="ppt-stage-shell" tabindex="0" aria-label="Presentation slide viewer. Use left and right arrow keys to navigate slides.">
+                    <button class="slide-nav-btn slide-prev" id="slide-prev-btn" type="button" aria-label="Previous slide">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                    </button>
+
+                    <div class="slide-canvas" id="slide-canvas" aria-live="polite">
+                        <!-- Rendered dynamically by JS -->
+                    </div>
+
+                    <button class="slide-nav-btn slide-next" id="slide-next-btn" type="button" aria-label="Next slide">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Clickable Thumbnail Filmstrip -->
+                <div class="slide-thumbs" id="slide-thumbs" role="tablist" aria-label="Slide thumbnails"></div>
+            </section>
+
+            <!-- 4. Research limitations -->
+            <section class="limitations-card scroll-target" id="limitations-section" aria-labelledby="limitations-title">
+                <p class="section-kicker">Context to keep in mind</p>
+                <h2 id="limitations-title">Limitations</h2>
+                <ul id="limitations-list">
+                    {% for limitation in limitations %}
+                        <li>{{ limitation }}</li>
+                    {% endfor %}
+                </ul>
+            </section>
+
+            <!-- 5. Full reference list -->
+            <section class="references-section scroll-target" id="references-section" aria-labelledby="references-title">
+                <div class="section-heading">
+                    <p class="section-kicker">Explore further</p>
+                    <h2 id="references-title">References</h2>
+                </div>
+                <div class="references-table-wrap">
+                    <table class="references-table" id="references-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Title</th>
+                                <th scope="col">URL</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reference in references %}
+                                <tr>
+                                    <td>{{ reference.title }}</td>
+                                    <td><a href="{{ reference.url }}" target="_blank" rel="noopener noreferrer">{{ reference.url }}</a></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
     </main>
+
+    <script>
+        (function () {
+            /* 1. Theme Toggle */
+            const themeBtn = document.getElementById("theme-toggle");
+            if (themeBtn) {
+                const label = themeBtn.querySelector(".theme-toggle-text");
+                function syncLabel() {
+                    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+                    label.textContent = isDark ? "Light mode" : "Dark mode";
+                    themeBtn.setAttribute("aria-pressed", String(isDark));
+                }
+                themeBtn.addEventListener("click", () => {
+                    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+                    if (isDark) {
+                        document.documentElement.removeAttribute("data-theme");
+                        localStorage.setItem("researchable-theme", "light");
+                    } else {
+                        document.documentElement.setAttribute("data-theme", "dark");
+                        localStorage.setItem("researchable-theme", "dark");
+                    }
+                    syncLabel();
+                });
+                syncLabel();
+            }
+
+            /* 2. Reading time estimate & Clean domain citation chips */
+            const outputMain = document.querySelector(".output-main");
+            const readingTimePill = document.getElementById("reading-time-pill");
+            if (outputMain && readingTimePill) {
+                const wordCount = (outputMain.innerText || "").trim().split(/\s+/).filter(Boolean).length;
+                const mins = Math.max(1, Math.ceil(wordCount / 200));
+                readingTimePill.textContent = `${mins} min read`;
+            }
+
+            document.querySelectorAll(".source-chip").forEach((chip) => {
+                const raw = chip.dataset.rawUrl || "";
+                const labelEl = chip.querySelector(".source-chip-label");
+                if (!raw || !labelEl) return;
+                try {
+                    const parsed = new URL(raw);
+                    labelEl.textContent = parsed.hostname.replace(/^www\./, "");
+                    chip.title = raw;
+                } catch (e) {
+                    labelEl.textContent = raw.length > 36 ? raw.slice(0, 36) + "…" : raw;
+                }
+            });
+
+            /* 3. Copy Summary & Print / PDF */
+            const copyBtn = document.getElementById("copy-summary-btn");
+            const copyLabel = document.getElementById("copy-summary-label");
+            const summaryCopy = document.getElementById("summary-copy");
+            if (copyBtn && summaryCopy) {
+                copyBtn.addEventListener("click", async () => {
+                    try {
+                        await navigator.clipboard.writeText(summaryCopy.innerText.trim());
+                        copyLabel.textContent = "Copied!";
+                        setTimeout(() => { copyLabel.textContent = "Copy brief"; }, 1800);
+                    } catch (e) {
+                        copyLabel.textContent = "Copy failed";
+                        setTimeout(() => { copyLabel.textContent = "Copy brief"; }, 1800);
+                    }
+                });
+            }
+
+            const printBtn = document.getElementById("print-report-btn");
+            if (printBtn) {
+                printBtn.addEventListener("click", () => window.print());
+            }
+
+            /* 4. Sticky Sidebar Scroll-Spy */
+            const tocLinks = Array.from(document.querySelectorAll("#toc-nav a[href^='#']"));
+            const observedTargets = Array.from(document.querySelectorAll(".scroll-target"));
+            if ("IntersectionObserver" in window && tocLinks.length && observedTargets.length) {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            const id = entry.target.getAttribute("id");
+                            tocLinks.forEach((link) => {
+                                link.classList.toggle("is-active", link.getAttribute("href") === `#${id}`);
+                            });
+                        }
+                    });
+                }, { rootMargin: "-18% 0px -65% 0px", threshold: 0 });
+                observedTargets.forEach((sec) => observer.observe(sec));
+            }
+
+            /* 5. Interactive Slide Deck Previewer */
+            const slideCanvas = document.getElementById("slide-canvas");
+            const slideThumbs = document.getElementById("slide-thumbs");
+            const slideCounter = document.getElementById("slide-counter");
+            const prevBtn = document.getElementById("slide-prev-btn");
+            const nextBtn = document.getElementById("slide-next-btn");
+            const stageShell = document.getElementById("ppt-stage-shell");
+            const fullscreenBtn = document.getElementById("ppt-fullscreen-btn");
+            const fullscreenLabel = document.getElementById("ppt-fullscreen-label");
+            const previewCard = document.getElementById("ppt-preview-section");
+
+            if (!slideCanvas || !slideThumbs) return;
+
+            function escapeHtml(str) {
+                const div = document.createElement("div");
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            const titleText = (document.getElementById("output-title")?.innerText || "Research Presentation").trim();
+            const summaryText = (summaryCopy?.innerText || "").trim();
+            const findingCards = Array.from(document.querySelectorAll(".finding-card"));
+            const limitationItems = Array.from(document.querySelectorAll("#limitations-list li"))
+                .map((li) => li.innerText.trim()).filter(Boolean);
+            const referenceItems = Array.from(document.querySelectorAll("#references-table tbody tr"))
+                .map((tr) => tr.children[0]?.innerText.trim()).filter(Boolean);
+
+            const slides = [];
+
+            // Slide 1: Cover
+            slides.push({
+                type: "cover",
+                kicker: "RESEARCHABLE PRESENTATION",
+                title: titleText,
+                subtitle: `${findingCards.length} key research areas • ${referenceItems.length} supporting sources`,
+            });
+
+            // Slide 2: Executive Summary
+            if (summaryText) {
+                const sentences = summaryText.split(/(?<=[.!?])\s+/).filter(Boolean);
+                const shortSummary = sentences.slice(0, 4).join(" ");
+                slides.push({
+                    type: "summary",
+                    kicker: "AT A GLANCE",
+                    title: "Executive Summary",
+                    body: shortSummary.length > 480 ? shortSummary.slice(0, 480) + "…" : shortSummary,
+                });
+            }
+
+            // Slides 3..N: Detailed Findings
+            findingCards.forEach((card, idx) => {
+                const heading = card.querySelector("h3")?.innerText.trim() || `Section ${idx + 1}`;
+                const points = Array.from(card.querySelectorAll(".finding-list li"))
+                    .map((li) => li.innerText.trim())
+                    .filter(Boolean)
+                    .slice(0, 4)
+                    .map((p) => (p.length > 165 ? p.slice(0, 162) + "…" : p));
+
+                slides.push({
+                    type: "bullets",
+                    kicker: `FINDING 0${idx + 1}`,
+                    title: heading,
+                    bullets: points,
+                });
+            });
+
+            // Limitations Slide
+            if (limitationItems.length) {
+                slides.push({
+                    type: "bullets",
+                    kicker: "CONTEXT & SCOPE",
+                    title: "Key Limitations",
+                    bullets: limitationItems.slice(0, 4).map((p) => (p.length > 165 ? p.slice(0, 162) + "…" : p)),
+                });
+            }
+
+            // References / Closing Slide
+            if (referenceItems.length) {
+                slides.push({
+                    type: "references",
+                    kicker: "SOURCES",
+                    title: "Key References",
+                    bullets: referenceItems.slice(0, 5),
+                });
+            }
+
+            let currentIndex = 0;
+
+            function renderSlideHtml(slide, index, total) {
+                const footer = `
+                    <div class="slide-footer">
+                        <span class="slide-brand"><span class="slide-brand-dot"></span> Researchable</span>
+                        <span>${index + 1} / ${total}</span>
+                    </div>
+                `;
+
+                if (slide.type === "cover") {
+                    return `
+                        <div class="slide-inner slide-cover">
+                            <span class="slide-kicker">${escapeHtml(slide.kicker)}</span>
+                            <h3 class="slide-title-lg">${escapeHtml(slide.title)}</h3>
+                            <p class="slide-subtitle">${escapeHtml(slide.subtitle)}</p>
+                            ${footer}
+                        </div>
+                    `;
+                }
+
+                if (slide.type === "summary") {
+                    return `
+                        <div class="slide-inner slide-summary">
+                            <span class="slide-kicker">${escapeHtml(slide.kicker)}</span>
+                            <h3 class="slide-title">${escapeHtml(slide.title)}</h3>
+                            <blockquote class="slide-quote">${escapeHtml(slide.body)}</blockquote>
+                            ${footer}
+                        </div>
+                    `;
+                }
+
+                const itemsHtml = (slide.bullets || [])
+                    .map((b) => `<li>${escapeHtml(b)}</li>`)
+                    .join("");
+
+                return `
+                    <div class="slide-inner slide-content">
+                        <span class="slide-kicker">${escapeHtml(slide.kicker)}</span>
+                        <h3 class="slide-title">${escapeHtml(slide.title)}</h3>
+                        <ul class="slide-bullets">${itemsHtml}</ul>
+                        ${footer}
+                    </div>
+                `;
+            }
+
+            function renderThumbs() {
+                slideThumbs.innerHTML = "";
+                slides.forEach((slide, idx) => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "slide-thumb";
+                    btn.setAttribute("role", "tab");
+                    btn.setAttribute("aria-label", `Go to slide ${idx + 1}: ${slide.title}`);
+                    btn.innerHTML = `
+                        <span class="thumb-num">${idx + 1}</span>
+                        <span class="thumb-title">${escapeHtml(slide.title)}</span>
+                    `;
+                    btn.addEventListener("click", () => goToSlide(idx));
+                    slideThumbs.appendChild(btn);
+                });
+            }
+
+            function goToSlide(idx) {
+                currentIndex = Math.max(0, Math.min(slides.length - 1, idx));
+                slideCanvas.innerHTML = renderSlideHtml(slides[currentIndex], currentIndex, slides.length);
+                slideCounter.textContent = `${currentIndex + 1} / ${slides.length}`;
+                prevBtn.disabled = currentIndex === 0;
+                nextBtn.disabled = currentIndex === slides.length - 1;
+
+                const thumbs = slideThumbs.querySelectorAll(".slide-thumb");
+                thumbs.forEach((thumb, i) => {
+                    const isActive = i === currentIndex;
+                    thumb.classList.toggle("is-active", isActive);
+                    thumb.setAttribute("aria-selected", String(isActive));
+                    if (isActive) {
+                        thumb.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+                    }
+                });
+            }
+
+            prevBtn.addEventListener("click", () => goToSlide(currentIndex - 1));
+            nextBtn.addEventListener("click", () => goToSlide(currentIndex + 1));
+
+            stageShell.addEventListener("keydown", (e) => {
+                if (e.key === "ArrowLeft") {
+                    e.preventDefault();
+                    goToSlide(currentIndex - 1);
+                } else if (e.key === "ArrowRight") {
+                    e.preventDefault();
+                    goToSlide(currentIndex + 1);
+                }
+            });
+
+            if (fullscreenBtn && previewCard) {
+                fullscreenBtn.addEventListener("click", () => {
+                    if (!document.fullscreenElement) {
+                        previewCard.requestFullscreen?.();
+                    } else {
+                        document.exitFullscreen?.();
+                    }
+                });
+
+                document.addEventListener("fullscreenchange", () => {
+                    const inFs = document.fullscreenElement === previewCard;
+                    fullscreenLabel.textContent = inFs ? "Exit" : "Fullscreen";
+                });
+            }
+
+            renderThumbs();
+            goToSlide(0);
+        })();
+    </script>
 </body>
 </html>

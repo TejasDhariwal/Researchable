@@ -4,20 +4,46 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Turn your research questions into clear, ready-to-present work with ResearchFlow.">
+    <meta name="description" content="Turn your research questions into clear, ready-to-present work with Researchable.">
     <title>Researchable | Research, made ready</title>
-    <link rel="stylesheet" href="{% static 'home_page.css' %}">
+    <script>
+        (function () {
+            if (localStorage.getItem("researchable-theme") === "dark") {
+                document.documentElement.setAttribute("data-theme", "dark");
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="{% static 'home_page.css' %}?v=11">
 </head>
 <body>
     <!-- Site navigation -->
     <header class="site-header">
-        <a class="brand" href="{% url 'home_page' %}" aria-label="ResearchFlow home">
+        <a class="brand" href="{% url 'home_page' %}" aria-label="Researchable home">
             <span class="brand-mark" aria-hidden="true">R</span>
             <span>Researchable</span>
         </a>
-        <nav aria-label="Main navigation">
-            <a class="nav-link" href="#how-it-works">How it works</a>
-        </nav>
+        <div class="header-actions">
+            <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch color theme">
+                <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+                <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+                <span class="theme-toggle-text">Dark mode</span>
+            </button>
+            <nav aria-label="Main navigation">
+                <a class="nav-link" href="#how-it-works">How it works</a>
+            </nav>
+        </div>
     </header>
 
     <main>
@@ -95,11 +121,35 @@
     <footer class="site-footer">
         <a class="brand brand-footer" href="{% url 'home_page' %}">
             <span class="brand-mark" aria-hidden="true">R</span>
-            <span>ResearchFlow</span>
+            <span>Researchable</span>
         </a>
         <p>Make room for the ideas that matter.</p>
     </footer>
     <script>
+        // Theme toggle (Light / Dark mode)
+        (function () {
+            const btn = document.getElementById("theme-toggle");
+            if (!btn) return;
+            const label = btn.querySelector(".theme-toggle-text");
+            function syncLabel() {
+                const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+                label.textContent = isDark ? "Light mode" : "Dark mode";
+                btn.setAttribute("aria-pressed", String(isDark));
+            }
+            btn.addEventListener("click", () => {
+                const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+                if (isDark) {
+                    document.documentElement.removeAttribute("data-theme");
+                    localStorage.setItem("researchable-theme", "light");
+                } else {
+                    document.documentElement.setAttribute("data-theme", "dark");
+                    localStorage.setItem("researchable-theme", "dark");
+                }
+                syncLabel();
+            });
+            syncLabel();
+        })();
+
         // Reveal each workflow step as it enters the viewport.
         if ('IntersectionObserver' in window) {
             document.documentElement.classList.add('js-scroll-reveal');
