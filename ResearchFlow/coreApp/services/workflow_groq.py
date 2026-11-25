@@ -12,6 +12,48 @@ load_dotenv()
 class WorkFlow:
     """Handles AI-powered planning and content generation using Groq."""
 
+    # defining what the quality question's option's should interpret while making the research.
+    RESEARCH_TYPE_PROMPTS = {
+        "descriptive_overview": (
+            "Build a comprehensive understanding of the topic. Explain its background, key concepts, characteristics, applications and developments. Explain rather than list."
+        ),
+
+        "balanced_analysis": (
+            "Examine multiple perspectives. Explain benefits, risks, limitations and trade-offs using evidence and examples. Develop reasoned comparisons."
+        ),
+
+        "deep_critical_evaluation": (
+            "Examine evidence quality, assumptions, conflicting findings,methodological limitations and unresolved questions. Identify meaningful research gaps."
+        )
+    }
+
+    AUDIENCE_PROMPTS = {
+        "school_students": (
+            "Use simple, age-appropriate language. Explain foundational concepts and use relatable examples."
+        ),
+
+        "undergraduate_students": (
+            "Use clear academic language with moderate technical depth. Explain concepts, mechanisms and practical relevance."
+        ),
+
+        "postgraduate_students": (
+            "Use advanced academic language and deeper conceptual explanations. Assume familiarity with foundational knowledge."
+        ),
+
+        "researchers_experts": (
+            "Maintain technical precision, analytical rigor and methodological detail. Use relevant specialist terminology."
+        ),
+
+        "general_audience": (
+            "Use accessible natural language. Minimize jargon and explain unfamiliar concepts through practical examples."
+        ),
+
+        "business_professionals": (
+            "Use professional industry-relevant language. Emphasize practical implications, applications and decision-making."
+        )
+    }
+
+
     def __init__(self):
         self.groq = Groq(
             api_key=os.environ["GROQ_API_KEY"]
@@ -231,6 +273,7 @@ class WorkFlow:
     def generate_response(self, requirements, plan, sources):
         """Generate source-grounded research and presentation content."""
 
+        print("requirements: ", requirements)
         if not sources:
             raise ValueError("No extracted sources were provided.")
 
@@ -244,6 +287,28 @@ class WorkFlow:
             for source in sources
         ]
 
+        research_type_prompt = WorkFlow.RESEARCH_TYPE_PROMPTS.get(
+            requirements["critical_analysis"],
+            WorkFlow.RESEARCH_TYPE_PROMPTS["descriptive_overview"]
+        )
+        audience_prompt = WorkFlow.AUDIENCE_PROMPTS.get(
+            requirements["audience"],
+            requirements["audience_other"]
+        )
+        quality_instructions = f"""
+            RESEARCH APPROACH:
+            {research_type_prompt}
+
+            AUDIENCE:
+            {audience_prompt}
+
+            CONTENT QUALITY:
+            - Explain important points with sufficient depth.
+            - Support claims with relevant evidence.
+            - Prioritize explanations over short lists.
+            - Avoid repetition and unsupported claims.
+        """
+
         prompt = f"""
         You are ResearchFlow's research analyst and presentation writer.
         Use the requirements, research plan, and extracted source material
@@ -256,16 +321,18 @@ class WorkFlow:
         2. Cite relevant sources using only their exact supplied URLs. If evidence
         is weak, conflicting, or insufficient, acknowledge this and explain
         relevant limitations.
-        3. Follow the user's requested audience, report word count, slide count,
-        and output structure. Include critical analysis where relevant.
-        4. Organize each report subtopic using informative points.
+        3. Follow the requested report word count, slide count,
+        and output structure.
+        4. Develop each report subtopic through meaningful explanations,supporting evidence and relevant examples. Avoid superficial points, unnecessary lists and repetition.
         5. Create 3-5 informative, non-repetitive sentences per slide, each
         approximately 20-35 words. Put deeper explanations in speaker notes.
         6. Write 80-120 words of presentation-ready speaker notes per slide.
         Include context, reasoning, supported examples, and transitions.
         Do not simply repeat slide bullets.
-        7. Maintain an appropriate academic tone and keep slide content
-        readable. Never add unsupported content just to meet length requirements.
+        7. Maintain the language complexity and explanation style specified for the intended audience. Never add unsupported content or filler merely to meet length requirements.
+
+        CONTENT QUALITY INSTRUCTIONS:
+        {quality_instructions}
 
         RESEARCH PLAN:
         {json.dumps(plan, ensure_ascii=False)}
