@@ -13,8 +13,8 @@
             }
         })();
     </script>
-    <link rel="stylesheet" href="{% static 'home_page.css' %}?v=17">
-    <link rel="stylesheet" href="{% static 'research_output.css' %}?v=17">
+    <link rel="stylesheet" href="{% static 'home_page.css' %}?v=18">
+    <link rel="stylesheet" href="{% static 'research_output.css' %}?v=18">
     <style>
         [hidden] {
             display: none !important;
@@ -91,7 +91,7 @@
                         </svg>
                         <span>Download (.pptx)</span>
                     </a>
-                    <div class="sidebar-utility-row">
+                    <div class="sidebar-utility-row" id="sidebar-utility-row">
                         <button class="utility-btn" id="copy-summary-btn" type="button" title="Copy executive summary" data-output-block="executive_summary">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -404,11 +404,28 @@
                 selectedOutputs = null;
             }
 
+            const printBtn = document.getElementById("print-report-btn");
+            const utilityRow = document.getElementById("sidebar-utility-row");
+
             if (selectedOutputs) {
                 document.querySelectorAll("[data-output-block]").forEach((el) => {
                     const key = el.getAttribute("data-output-block");
                     el.hidden = !selectedOutputs.has(key);
                 });
+
+                const hasPrintableContent = selectedOutputs.has("executive_summary")
+                    || selectedOutputs.has("research_report")
+                    || selectedOutputs.has("reference_list");
+
+                if (printBtn) {
+                    printBtn.hidden = !hasPrintableContent;
+                }
+
+                if (utilityRow) {
+                    const hasVisibleUtility = Array.from(utilityRow.querySelectorAll("button"))
+                        .some((btn) => !btn.hidden);
+                    utilityRow.hidden = !hasVisibleUtility;
+                }
             }
 
             /* 4. Reading time estimate & Rich Citation Hover Tooltips */
@@ -454,7 +471,7 @@
                 chip.appendChild(tooltip);
             });
 
-            /* 5. Copy Summary, Copy Individual Section, & Print / PDF */
+            /* 5. Copy Summary, Copy Individual Section, & Print / Save PDF */
             const copyBtn = document.getElementById("copy-summary-btn");
             const copyLabel = document.getElementById("copy-summary-label");
             if (copyBtn && summaryCopy) {
@@ -497,7 +514,6 @@
                 });
             });
 
-            const printBtn = document.getElementById("print-report-btn");
             if (printBtn) {
                 printBtn.addEventListener("click", () => window.print());
             }
