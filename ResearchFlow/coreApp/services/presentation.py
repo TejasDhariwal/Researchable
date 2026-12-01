@@ -34,19 +34,6 @@ def create_presentation(title,pages):
             paragraph.text = point
             paragraph.font.size = Pt(22)
             paragraph.level = 0  # set the indentation level for bullet points
-
-        # Add a heading for the sources
-        # paragraph = text_frame.add_paragraph()
-        # paragraph.text = "Sources:"
-        # paragraph.level = 0
-        # paragraph.font.bold = True
-
-        # Add each source URL as a bullet point
-        # for url in page["source_urls"]:
-        #     paragraph = text_frame.add_paragraph()
-        #     paragraph.text = url
-        #     paragraph.level = 1
-        #     paragraph.font.size = Pt(15)
         
         # add speaker notes
         notes_slide = slide.notes_slide
