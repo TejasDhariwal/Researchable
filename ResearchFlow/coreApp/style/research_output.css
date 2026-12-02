@@ -294,6 +294,18 @@
     background: var(--page);
 }
 
+.ppt-preview-card:fullscreen .ppt-stage-shell {
+    flex: 1;
+    min-height: 0;
+}
+
+.ppt-preview-card:fullscreen .slide-canvas {
+    height: 100%;
+    max-height: calc(100vh - 190px);
+    width: auto;
+    max-width: 100%;
+}
+
 .ppt-preview-header {
     display: flex;
     align-items: flex-end;
@@ -354,151 +366,138 @@
     font-size: 12px;
 }
 
-/* 16:9 Slide Stage — Isolated from Website Light/Dark Theme */
+/* 16:9 Real .pptx Slide Stage — Isolated from Website Light/Dark Theme */
 .ppt-stage-shell {
     position: relative;
     display: grid;
     place-items: center;
-    border-radius: 20px;
+    border-radius: 16px;
     outline: none;
 }
 
 .slide-canvas {
-    /* Edit these 7 values if your python-pptx deck uses a custom palette */
-    --ppt-bg: #ffffff;
-    --ppt-ink: #111827;
-    --ppt-body: #1f2937;
-    --ppt-muted: #52525b;
-    --ppt-accent: #1e3a5f;
-    --ppt-accent-soft: #f1f5f9;
-    --ppt-line: #e5e7eb;
-
+    position: relative;
     color-scheme: light;
     width: 100%;
     aspect-ratio: 16 / 9;
-    border: 1px solid var(--ppt-line);
-    border-radius: 16px;
-    background: var(--ppt-bg);
-    color: var(--ppt-ink);
+    border: 1px solid #d6d3cb;
+    border-radius: 14px;
+    background: #ffffff;
+    color: #111827;
     font-family: "Calibri", "Segoe UI", Arial, sans-serif;
     box-shadow: 0 16px 36px rgb(17 19 18 / 12%);
     overflow: hidden;
-    display: flex;
 }
 
 [data-theme="dark"] .slide-canvas {
-    border-color: rgb(255 255 255 / 12%);
+    border-color: rgb(255 255 255 / 14%);
     box-shadow: 0 20px 44px rgb(0 0 0 / 50%);
 }
 
-.slide-inner {
-    width: 100%;
-    height: 100%;
-    padding: clamp(22px, 4vw, 44px) clamp(26px, 5vw, 56px);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    background: var(--ppt-bg);
-    color: var(--ppt-ink);
-    animation: slide-fade-in 220ms ease both;
+.pptx-slide-board {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: top left;
+    overflow: hidden;
+    box-sizing: border-box;
+    animation: slide-fade-in 180ms ease both;
 }
 
 @keyframes slide-fade-in {
-    from {
-        opacity: 0;
-        transform: translateY(6px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
-.slide-kicker {
-    display: inline-block;
-    margin-bottom: 10px;
-    color: var(--ppt-accent);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
-}
-
-.slide-title-lg {
-    margin: 0 0 14px;
-    font-family: inherit;
-    font-size: clamp(24px, 3.4vw, 40px);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
-    color: var(--ppt-ink);
-}
-
-.slide-subtitle {
-    margin: 0;
-    color: var(--ppt-muted);
-    font-size: clamp(13px, 1.4vw, 16px);
-}
-
-.slide-title {
-    margin: 0 0 16px;
-    font-family: inherit;
-    font-size: clamp(20px, 2.5vw, 30px);
-    font-weight: 700;
-    letter-spacing: -0.015em;
-    line-height: 1.22;
-    color: var(--ppt-ink);
-}
-
-.slide-quote {
-    margin: 0;
-    padding: 14px 18px;
-    border-left: 3px solid var(--ppt-accent);
-    border-radius: 0 10px 10px 0;
-    background: var(--ppt-accent-soft);
-    color: var(--ppt-body);
-    font-size: clamp(13px, 1.4vw, 16px);
-    line-height: 1.7;
-}
-
-.slide-bullets {
-    margin: 0;
-    padding-left: 20px;
-    display: grid;
-    gap: 10px;
-    color: var(--ppt-body);
-    font-size: clamp(12px, 1.3vw, 15px);
-    line-height: 1.55;
-}
-
-.slide-bullets li::marker {
-    color: var(--ppt-accent);
-}
-
-.slide-footer {
-    margin-top: auto;
-    padding-top: 14px;
-    border-top: 1px solid var(--ppt-line);
+.pptx-shape {
+    position: absolute;
+    box-sizing: border-box;
+    padding: 4px 8px;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    color: var(--ppt-muted);
-    font-size: 11px;
-    font-weight: 600;
+    flex-direction: column;
+    overflow: hidden;
+    line-height: 1.3;
+    word-wrap: break-word;
 }
 
-.slide-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--ppt-muted);
+.pptx-p {
+    margin: 0 0 6px;
 }
 
-.slide-brand-dot {
-    width: 7px;
-    height: 7px;
+.pptx-p:last-child {
+    margin-bottom: 0;
+}
+
+.pptx-p-bullet {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.pptx-bullet-mark {
+    flex: 0 0 auto;
+    line-height: 1.3;
+}
+
+.pptx-p-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.pptx-image {
+    position: absolute;
+    object-fit: contain;
+    display: block;
+}
+
+.pptx-table-wrap {
+    position: absolute;
+    overflow: hidden;
+}
+
+.pptx-table {
+    width: 100%;
+    height: 100%;
+    border-collapse: collapse;
+}
+
+.pptx-table td {
+    border: 1px solid #d1d5db;
+    padding: 5px 8px;
+    vertical-align: top;
+}
+
+.pptx-status {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px;
+    text-align: center;
+    color: #52525b;
+    font-size: 14px;
+}
+
+.pptx-status p {
+    margin: 0;
+    max-width: 380px;
+    line-height: 1.5;
+}
+
+.pptx-spinner {
+    width: 26px;
+    height: 26px;
+    border: 2.5px solid #e5e7eb;
+    border-top-color: #111312;
     border-radius: 50%;
-    background: var(--ppt-accent);
+    animation: pptx-spin 0.8s linear infinite;
+}
+
+@keyframes pptx-spin {
+    to { transform: rotate(360deg); }
 }
 
 /* Prev / Next Overlay Controls */
@@ -971,11 +970,6 @@
         align-items: flex-start;
     }
 
-    .slide-canvas {
-        aspect-ratio: auto;
-        min-height: 280px;
-    }
-
     .slide-nav-btn {
         width: 32px;
         height: 32px;
@@ -990,19 +984,38 @@
     }
 }
 
-/* Clean Print / Save PDF Styling */
+/* Clean Print / Save PDF Styling (Warm Parchment & Obsidian Ink Print Edition) */
 @media print {
+    :root,
+    [data-theme="dark"] {
+        color-scheme: light !important;
+        --ink: #222523 !important;
+        --muted: #4a4740 !important;
+        --accent: #7d5e1b !important;
+        --accent-dark: #634912 !important;
+        --accent-soft: #f7f3e8 !important;
+        --line: #dcd3be !important;
+        --surface: #ffffff !important;
+        --surface-glass: #ffffff !important;
+        --page: #ffffff !important;
+    }
+
     .site-header,
     .output-sidebar,
     .ppt-preview-card,
     .copy-section-btn,
+    .source-drawer,
     .source-tooltip {
         display: none !important;
     }
 
-    body {
+    body,
+    [data-theme="dark"] body {
         background: #ffffff !important;
-        color: #000000 !important;
+        background-image: none !important;
+        color: #222523 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
     }
 
     .output-workspace {
@@ -1011,12 +1024,79 @@
         padding: 0;
     }
 
+    /* Main Document Title: Deep Obsidian Ink */
+    .output-heading h1 {
+        color: #111312 !important;
+    }
+
+    /* Section & Finding Headings: Deep Antique Bronze (distinct from body points) */
+    .section-heading h2,
+    .summary-card h2,
+    .limitations-card h2,
+    .finding-card h3 {
+        color: #634912 !important;
+    }
+
+    /* Body Points & Copy: Deep Charcoal Ink */
+    .summary-copy,
+    .finding-list,
+    .finding-list li,
+    .limitations-card ul,
+    .limitations-card li,
+    .references-table td,
+    .references-table td:first-child {
+        color: #222523 !important;
+    }
+
+    /* Kickers, Badges, Table Headers & Links: Antique Gold-Bronze */
+    .eyebrow,
+    .section-kicker,
+    .finding-badge,
+    .references-table th,
+    .references-table a {
+        color: #7d5e1b !important;
+    }
+
+    /* Intro & Metadata */
+    .output-intro,
+    .meta-pill {
+        color: #4a4740 !important;
+    }
+
+    .finding-list li::marker,
+    .limitations-card li::marker {
+        color: #7d5e1b !important;
+    }
+
+    .output-heading .eyebrow span {
+        background: #7d5e1b !important;
+    }
+
+    .meta-pill,
+    .finding-badge {
+        background: #f7f3e8 !important;
+        border-color: #dcd3be !important;
+    }
+
     .summary-card,
     .finding-card,
     .limitations-card,
     .references-table-wrap {
         box-shadow: none !important;
         background: #ffffff !important;
+        border-color: #dcd3be !important;
         break-inside: avoid;
+    }
+
+    .summary-card {
+        border-left: 4px solid #8c6d27 !important;
+    }
+
+    .references-table th {
+        background: #f7f3e8 !important;
+    }
+
+    .references-table a {
+        text-decoration-color: #b08d3c !important;
     }
 }

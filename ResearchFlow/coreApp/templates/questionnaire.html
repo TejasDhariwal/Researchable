@@ -19,8 +19,8 @@
             }
         })();
     </script>
-    <link rel="stylesheet" href="{% static 'home_page.css' %}?v=16">
-    <link rel="stylesheet" href="{% static 'questionnaire.css' %}?v=16">
+    <link rel="stylesheet" href="{% static 'home_page.css' %}?v=18">
+    <link rel="stylesheet" href="{% static 'questionnaire.css' %}?v=18">
 </head>
 <body class="questionnaire-page">
     {% if not submitted %}
@@ -208,7 +208,7 @@
                         <input class="text-input conditional-input" id="evidence-other" name="evidence_other" type="text" maxlength="200" placeholder="Specify a preferred source type" data-required-when="evidence:other" hidden>
                     </fieldset>
 
-                    <!-- Question 03: Audience (opens upwards so it never clips off-screen) -->
+                    <!-- Question 03: Audience (single choice, opens upwards) -->
                     <fieldset class="question-card choice-card audience-card">
                         <legend class="question-title"><span class="question-number">03</span>Who is this research intended for?</legend>
                         <p class="question-description">Choose the audience that best fits your needs.</p>
@@ -449,6 +449,15 @@
                         <label class="choice choice-tile"><input type="checkbox" name="scope" value="other" data-other-toggle="scope-other"><span>Other aspect</span></label>
                     </div>
                     <input class="text-input conditional-input" id="scope-other" name="scope_other" type="text" maxlength="200" placeholder="Specify another aspect to cover" data-required-when="scope:other" hidden>
+
+                    <!-- Word Count vs. Scope Balance Advisory -->
+                    <div class="scope-advisory" id="scope-advisory" role="status" aria-live="polite" hidden>
+                        <div class="scope-advisory-copy">
+                            <span class="advisory-badge" aria-hidden="true">!</span>
+                            <span id="scope-advisory-text">Tight word budget detected.</span>
+                        </div>
+                        <button class="advisory-action-btn" id="scope-advisory-btn" type="button">Adjust to 1,500 words</button>
+                    </div>
                 </fieldset>
             </section>
 
@@ -553,6 +562,12 @@
                 { text: "Step 5 of 5 — Polishing references and layout", pct: 94 },
             ];
 
+            function saveSelectedOutputs() {
+                const checked = Array.from(document.querySelectorAll('input[name="outputs"]:checked'))
+                    .map((input) => input.value);
+                localStorage.setItem("researchable-selected-outputs", JSON.stringify(checked));
+            }
+
             function startWeaver() {
                 if (!overlay || stageTimer) return;
                 if (localStorage.getItem("researchable-theme") === "dark") {
@@ -588,9 +603,97 @@
                     window.location.replace("{% url 'research_output' %}");
                 });
             } else {
+                /* 1. Save Question 05 Selections for Frontend Output Filtering */
+                const outputCheckboxes = document.querySelectorAll('input[name="outputs"]');
+                outputCheckboxes.forEach((cb) => cb.addEventListener("change", saveSelectedOutputs));
+                saveSelectedOutputs();
+
+                /* 2. Word Count vs. Scope Balance Advisory (Question 06) */
+                const reportCheckbox = document.querySelector('input[name="outputs"][value="research_report"]');
+                const wordRadios = document.querySelectorAll('input[name="report_word_count"]');
+                const customWordInput = document.getElementById("report-word-count-custom");
+                const scopeCheckboxes = document.querySelectorAll('input[name="scope"]');
+                const scopeAdvisory = document.getElementById("scope-advisory");
+                const scopeAdvisoryText = document.getElementById("scope-advisory-text");
+                const scopeAdvisoryBtn = document.getElementById("scope-advisory-btn");
+
+                if (scopeAdvisory && scopeAdvisoryText && scopeAdvisoryBtn) {
+                    const WORD_PRESETS = {
+                        brief: 500,
+                        standard: 1000,
+                        detailed: 1500,
+                        comprehensive: 2500,
+                    };
+
+                    let recommendedPreset = "detailed";
+
+                    const updateScopeAdvisory = () => {
+                        const reportEnabled = reportCheckbox ? reportCheckbox.checked : true;
+                        const scopeCount = Array.from(scopeCheckboxes).filter((cb) => cb.checked).length;
+
+                        if (!reportEnabled || scopeCount < 3) {
+                            scopeAdvisory.hidden = true;
+                            return;
+                        }
+
+                        const checkedRadio = document.querySelector('input[name="report_word_count"]:checked');
+                        let words = 1500;
+                        if (checkedRadio) {
+                            if (checkedRadio.value === "custom") {
+                                const parsed = parseInt(customWordInput?.value || "", 10);
+                                words = Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+                            } else {
+                                words = WORD_PRESETS[checkedRadio.value] || 1500;
+                            }
+                        }
+
+                        if (!words) {
+                            scopeAdvisory.hidden = true;
+                            return;
+                        }
+
+                        const perSection = Math.max(15, Math.round((words * 0.85) / scopeCount));
+                        if (perSection < 140) {
+                            recommendedPreset = scopeCount >= 6 ? "comprehensive" : "detailed";
+                            const recWords = WORD_PRESETS[recommendedPreset].toLocaleString();
+                            scopeAdvisoryText.innerHTML = `<strong>Tight word budget:</strong> ${words.toLocaleString()} words across ${scopeCount} aspects leaves ~${perSection} words per section.`;
+                            scopeAdvisoryBtn.textContent = `Adjust to ${recWords} words`;
+                            scopeAdvisory.hidden = false;
+                        } else {
+                            scopeAdvisory.hidden = true;
+                        }
+                    };
+
+                    if (reportCheckbox) reportCheckbox.addEventListener("change", updateScopeAdvisory);
+                    wordRadios.forEach((r) => r.addEventListener("change", updateScopeAdvisory));
+                    if (customWordInput) customWordInput.addEventListener("input", updateScopeAdvisory);
+                    scopeCheckboxes.forEach((cb) => cb.addEventListener("change", updateScopeAdvisory));
+
+                    scopeAdvisoryBtn.addEventListener("click", () => {
+                        const targetRadio = document.querySelector(`input[name="report_word_count"][value="${recommendedPreset}"]`);
+                        if (!targetRadio) return;
+                        targetRadio.checked = true;
+                        targetRadio.dispatchEvent(new Event("change", { bubbles: true }));
+
+                        const pickerLabel = document.querySelector("#report-length-picker .inline-picker-label");
+                        if (pickerLabel && targetRadio.dataset.shortLabel) {
+                            pickerLabel.textContent = targetRadio.dataset.shortLabel;
+                        }
+                        if (customWordInput) {
+                            customWordInput.hidden = true;
+                            customWordInput.value = "";
+                        }
+                        updateScopeAdvisory();
+                    });
+
+                    updateScopeAdvisory();
+                }
+
+                /* 3. Form Submission -> Direct Waiting Screen */
                 const form = document.getElementById("questionnaire-form");
                 if (form) {
                     form.addEventListener("submit", (event) => {
+                        saveSelectedOutputs();
                         setTimeout(() => {
                             if (!event.defaultPrevented) {
                                 startWeaver();
@@ -613,7 +716,7 @@
         })();
     </script>
     {% if not submitted %}
-    <script src="{% static 'questionnaire.js' %}?v=16" defer></script>
+    <script src="{% static 'questionnaire.js' %}?v=18" defer></script>
     {% endif %}
 </body>
 </html>

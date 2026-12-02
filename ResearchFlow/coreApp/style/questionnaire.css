@@ -376,6 +376,80 @@ legend.question-title + .question-description {
     outline: none;
 }
 
+/* Word Count vs. Scope Balance Advisory */
+.scope-advisory {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border: 1px solid rgb(176 141 60 / 42%);
+    border-radius: 16px;
+    background: var(--accent-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    animation: nudge-fade-in 200ms ease both;
+}
+
+[data-theme="dark"] .scope-advisory {
+    border-color: rgb(200 179 117 / 36%);
+}
+
+.scope-advisory-copy {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.advisory-badge {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 auto;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.advisory-action-btn {
+    height: 34px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--primary-btn);
+    color: var(--primary-btn-ink);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 140ms ease, transform 140ms ease;
+}
+
+.advisory-action-btn:hover,
+.advisory-action-btn:focus-visible {
+    background: var(--primary-btn-hover);
+    transform: translateY(-1px);
+    outline: none;
+}
+
+@keyframes nudge-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 .depth-picker,
 .inline-picker {
     position: relative;
@@ -1253,6 +1327,7 @@ legend.question-title + .question-description {
     .inline-picker-menu,
     .multi-picker-menu,
     .upward-picker-menu,
+    .scope-advisory,
     .weaver-glow,
     .weaver-sheet-back,
     .weaver-sheet-mid,
