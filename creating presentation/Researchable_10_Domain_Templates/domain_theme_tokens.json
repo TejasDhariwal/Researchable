@@ -1,0 +1,212 @@
+{
+  "01_Technology_Engineering": {
+    "domain": "Technology & Engineering",
+    "archetype": "Modern Tech / Clean SaaS",
+    "theme_name": "Cobalt Slate SaaS",
+    "style_variant": "saas",
+    "fonts": {
+      "heading": "Calibri",
+      "body": "Calibri"
+    },
+    "colors": {
+      "bg": "#F8FAFC",
+      "surface": "#FFFFFF",
+      "ink": "#0F172A",
+      "body": "#334155",
+      "muted": "#64748B",
+      "accent": "#2563EB",
+      "lead": "#1E3A8A",
+      "line": "#E2E8F0",
+      "spine": "#0F172A"
+    }
+  },
+  "02_Business_Finance_Economics": {
+    "domain": "Business, Finance & Economics",
+    "archetype": "High-Contrast Classic",
+    "theme_name": "Executive Navy & Brass",
+    "style_variant": "classic",
+    "fonts": {
+      "heading": "Georgia",
+      "body": "Calibri"
+    },
+    "colors": {
+      "bg": "#FAFAF7",
+      "surface": "#FFFFFF",
+      "ink": "#0D1B2A",
+      "body": "#243447",
+      "muted": "#5C6B7A",
+      "accent": "#B48A3E",
+      "lead": "#0D1B2A",
+      "line": "#DCE1E7",
+      "spine": "#0D1B2A"
+    }
+  },
+  "03_Science_Mathematics": {
+    "domain": "Science & Mathematics",
+    "archetype": "Swiss Grid",
+    "theme_name": "Swiss Graphite & Teal",
+    "style_variant": "swiss",
+    "fonts": {
+      "heading": "Calibri",
+      "body": "Calibri"
+    },
+    "colors": {
+      "bg": "#FFFFFF",
+      "surface": "#F4F7F8",
+      "ink": "#111827",
+      "body": "#374151",
+      "muted": "#6B7280",
+      "accent": "#0D9488",
+      "lead": "#0F766E",
+      "line": "#D1D5DB",
+      "spine": "#111827"
+    }
+  },
+  "04_Health_Medicine_Wellness": {
+    "domain": "Health, Medicine & Wellness",
+    "archetype": "Warm Organic / Clean SaaS",
+    "theme_name": "Clinical Mint & Warm Coral",
+    "style_variant": "organic_saas",
+    "fonts": {
+      "heading": "Georgia",
+      "body": "Calibri"
+    },
+    "colors": {
+      "bg": "#F3F8F6",
+      "surface": "#FFFFFF",
+      "ink": "#132A26",
+      "body": "#2C423E",
+      "muted": "#5B736E",
+      "accent": "#0F766E",
+      "lead": "#C85A3A",
+      "line": "#D4E4DF",
+      "spine": "#0F766E"
+    }
+  },
+  "05_Education_Training": {
+    "domain": "Education & Training",
+    "archetype": "Warm Organic",
+    "theme_name": "Botanical Sage & Terracotta",
+    "style_variant": "organic",
+    "fonts": {
+      "heading": "Georgia",
+      "body": "Calibri"
+    },
+    "colors": {
+      "bg": "#EEF2EA",
+      "surface": "#FFFFFF",
+      "ink": "#1F2E22",
+      "body": "#334236",
+      "muted": "#596B5C",
+      "accent": "#C2633B",
+      "lead": "#9E4B28",
+      "line": "#D5DFD0",
+      "spine": "#1F2E22"
+    }
+  },
+  "06_Governance_Law_Geopolitics": {
+    "domain": "Governance, Law & Geopolitics",
+    "archetype": "Editorial Minimal",
+    "theme_name": "Archival Stone & Burgundy",
+    "style_variant": "editorial",
+    "fonts": {
+      "heading": "Georgia",
+      "body": "Calibri"
+    },
+    "colors": {
+      "bg": "#F5F4F0",
+      "surface": "#FCFBF9",
+      "ink": "#18181B",
+      "body": "#27272A",
+      "muted": "#52525B",
+      "accent": "#881337",
+      "lead": "#7F1D1D",
+      "line": "#DFDDD5",
+      "spine": "#18181B"
+    }
+  },
+  "07_History_Philosophy_Humanities": {
+    "domain": "History, Philosophy & Humanities",
+    "archetype": "Editorial Minimal",
+    "theme_name": "Warm Parchment & Antique Gold",
+    "style_variant": "editorial",
+    "fonts": {
+      "heading": "Georgia",
+      "body": "Calibri"
+    },
+    "colors": {
+      "bg": "#F7F3E8",
+      "surface": "#FFFDF9",
+      "ink": "#1C1917",
+      "body": "#2E2A26",
+      "muted": "#615D55",
+      "accent": "#B08D3C",
+      "lead": "#634912",
+      "line": "#E2DAC9",
+      "spine": "#1C1917"
+    }
+  },
+  "08_Environment_Sustainability": {
+    "domain": "Environment & Sustainability",
+    "archetype": "Warm Organic",
+    "theme_name": "Forest Mist & Earth Ochre",
+    "style_variant": "organic",
+    "fonts": {
+      "heading": "Georgia",
+      "body": "Calibri"
+    },
+    "colors": {
+      "bg": "#EEF3EC",
+      "surface": "#FAFDF9",
+      "ink": "#162B20",
+      "body": "#294034",
+      "muted": "#546A5D",
+      "accent": "#2E6F40",
+      "lead": "#9A5B25",
+      "line": "#CFE0D2",
+      "spine": "#162B20"
+    }
+  },
+  "09_Arts_Design_Media": {
+    "domain": "Arts, Design & Media",
+    "archetype": "Editorial Minimal / High-Contrast",
+    "theme_name": "Gallery Obsidian & Champagne",
+    "style_variant": "dark_editorial",
+    "fonts": {
+      "heading": "Georgia",
+      "body": "Calibri"
+    },
+    "colors": {
+      "bg": "#111312",
+      "surface": "#1B1E1C",
+      "ink": "#F2F4F1",
+      "body": "#D4D8D4",
+      "muted": "#8F9991",
+      "accent": "#C8B375",
+      "lead": "#DFC98A",
+      "line": "#2C312E",
+      "spine": "#C8B375"
+    }
+  },
+  "10_Lifestyle_Society_Sports": {
+    "domain": "Lifestyle, Society & Sports",
+    "archetype": "High-Contrast Classic / Warm Organic",
+    "theme_name": "Warm Sand & Burnt Sienna",
+    "style_variant": "classic_warm",
+    "fonts": {
+      "heading": "Georgia",
+      "body": "Calibri"
+    },
+    "colors": {
+      "bg": "#FAF6F0",
+      "surface": "#FFFFFF",
+      "ink": "#1E242B",
+      "body": "#323B45",
+      "muted": "#646E78",
+      "accent": "#C85A28",
+      "lead": "#9C3F16",
+      "line": "#E5DDD0",
+      "spine": "#1E242B"
+    }
+  }
+}
