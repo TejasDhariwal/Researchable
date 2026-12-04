@@ -2,8 +2,8 @@ from django.shortcuts import render
 from django.http import FileResponse, Http404
 from django.views.decorators.http import require_http_methods
 from pathlib import Path
-from coreApp.services.work_flow import WorkFlow
-from coreApp.services.presentation import create_presentation
+from coreApp.services.workflow_groq import WorkFlow
+from coreApp.services.ppt_by_categorized_base_templates import create_presentation
 from .models import *
 
 # Create your views here.
