@@ -6,6 +6,11 @@ from coreApp.services.workflow_groq import WorkFlow
 from coreApp.services.ppt_by_categorized_base_templates import create_presentation
 from .models import *
 
+import json
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
+from .models import UserFeedback
+
 # Create your views here.
 
 def research_output(request):
@@ -44,6 +49,8 @@ def research_output(request):
         output["title"],
         output["slides"]
     )
+
+    request.session["current_research_topic"] = output["title"]
 
     return render(
         request, 
@@ -253,3 +260,24 @@ def download_presentation(request):
     )
     # FileResponse sends the file to browser
     # as_attachment=True tells the browser to download it rather than display it.
+
+
+@require_POST
+def submit_feedback(request):
+    try:
+        data = json.loads(request.body)
+        rating = int(data.get("rating", 0))
+        improvement_notes = data.get("improvement_notes", "").strip()
+        research_topic = request.session.get("current_research_topic", "")
+
+        if not (1 <= rating <= 5):
+            return JsonResponse({"error": "Rating must be between 1 and 5."}, status=400)
+
+        UserFeedback.objects.create(
+            rating=rating,
+            improvement_notes=improvement_notes,
+            research_topic=research_topic,
+        )
+        return JsonResponse({"status": "success"})
+    except (ValueError, json.JSONDecodeError):
+        return JsonResponse({"error": "Invalid request data."}, status=400)

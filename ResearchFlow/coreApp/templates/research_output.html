@@ -14,7 +14,7 @@
         })();
     </script>
     <link rel="stylesheet" href="{% static 'home_page.css' %}?v=19">
-    <link rel="stylesheet" href="{% static 'research_output.css' %}?v=19">
+    <link rel="stylesheet" href="{% static 'research_output.css' %}?v=20">
     <style>
         [hidden] {
             display: none !important;
@@ -273,6 +273,35 @@
             </section>
         </div>
     </main>
+
+    <div id="feedback-modal" class="feedback-overlay" style="display: none;">
+        <div class="feedback-card">
+            <button id="feedback-close" class="feedback-close" aria-label="Close">×</button>
+            <h3>How was your research output?</h3>
+            <p>Rate your experience to help us improve Researchable.</p>
+
+            <div class="star-rating" id="star-container">
+                <span class="star" data-value="1">★</span>
+                <span class="star" data-value="2">★</span>
+                <span class="star" data-value="3">★</span>
+                <span class="star" data-value="4">★</span>
+                <span class="star" data-value="5">★</span>
+            </div>
+
+            <textarea
+            id="feedback-notes"
+            rows="3"
+            placeholder="Any scope for improvement? (Optional)"
+            ></textarea>
+
+            <div class="feedback-actions">
+            <button id="feedback-skip" type="button" class="btn-secondary">Maybe Later</button>
+            <button id="feedback-submit" type="button" class="btn-primary" disabled>Submit</button>
+            </div>
+            <p id="feedback-status" class="feedback-status"></p>
+        </div>
+    </div>
+
 
     <!-- JSZip for reading the actual generated .pptx archive in-browser -->
     <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -1160,6 +1189,110 @@
                         </div>
                     `;
                 });
+        })();
+    </script>
+
+    <!-- feedback window script -->
+    <script>
+        (function () {
+            const modal = document.getElementById("feedback-modal");
+            const stars = document.querySelectorAll("#star-container .star");
+            const submitBtn = document.getElementById("feedback-submit");
+            const closeBtn = document.getElementById("feedback-close");
+            const skipBtn = document.getElementById("feedback-skip");
+            const notesInput = document.getElementById("feedback-notes");
+            const statusText = document.getElementById("feedback-status");
+
+            if (!modal || !submitBtn) return;
+
+            const storageKey = "researchable_feedback_shown:" + (document.getElementById("output-title")?.textContent.trim() || "default");
+            let selectedRating = 0;
+
+            function showModal() {
+                if (sessionStorage.getItem(storageKey)) return;
+                modal.style.display = "flex";
+                sessionStorage.setItem(storageKey, "true");
+            }
+
+            function hideModal() {
+                modal.style.display = "none";
+            }
+
+            // Trigger ONLY after the user clicks either PPT download button
+            const downloadButtons = document.querySelectorAll(".sidebar-download-btn, .ppt-mini-download");
+            downloadButtons.forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    setTimeout(showModal, 1500);
+                });
+            });
+
+            // Star hover & click handling
+            stars.forEach((star) => {
+                const val = Number(star.dataset.value);
+
+                star.addEventListener("mouseenter", () => {
+                    stars.forEach((s) => s.classList.toggle("hovered", Number(s.dataset.value) <= val));
+                });
+
+                star.addEventListener("mouseleave", () => {
+                    stars.forEach((s) => s.classList.remove("hovered"));
+                });
+
+                star.addEventListener("click", () => {
+                    selectedRating = val;
+                    stars.forEach((s) => s.classList.toggle("selected", Number(s.dataset.value) <= val));
+                    submitBtn.disabled = false;
+                });
+            });
+
+            function getCookie(name) {
+                const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
+                return match ? decodeURIComponent(match[2]) : "";
+            }
+
+            submitBtn.addEventListener("click", async () => {
+                if (!selectedRating) return;
+                submitBtn.disabled = true;
+                statusText.textContent = "Submitting…";
+
+                try {
+                    const response = await fetch("{% url 'submit_feedback' %}", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-CSRFToken": getCookie("csrftoken"),
+                        },
+                        body: JSON.stringify({
+                            rating: selectedRating,
+                            improvement_notes: notesInput.value,
+                        }),
+                    });
+
+                    if (response.ok) {
+                        statusText.textContent = "Thanks for your feedback!";
+                        setTimeout(hideModal, 1200);
+                    } else {
+                        statusText.textContent = "Could not save feedback. Please try again.";
+                        submitBtn.disabled = false;
+                    }
+                } catch (err) {
+                    statusText.textContent = "Network error. Please try again.";
+                    submitBtn.disabled = false;
+                }
+            });
+
+            closeBtn?.addEventListener("click", hideModal);
+            skipBtn?.addEventListener("click", hideModal);
+
+            // Close on backdrop click or Escape key
+            modal.addEventListener("click", (e) => {
+                if (e.target === modal) hideModal();
+            });
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape" && modal.style.display === "flex") {
+                    hideModal();
+                }
+            });
         })();
     </script>
 </body>
