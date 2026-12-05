@@ -1,0 +1,380 @@
+<!-- feedback styles -->
+<style>
+    /* Feedback Modal — Aligned with Light & Dark Theme */
+    .feedback-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgb(17 19 18 / 52%);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+    }
+
+    [data-theme="dark"] .feedback-overlay {
+        background: rgb(0 0 0 / 70%);
+    }
+
+    .feedback-card {
+        position: relative;
+        width: min(440px, 100%);
+        padding: 28px 28px 24px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        background: #fffdf9;
+        color: var(--ink);
+        box-shadow: 0 24px 54px rgb(17 19 18 / 22%);
+        text-align: center;
+    }
+
+    [data-theme="dark"] .feedback-card {
+        background: #171a18;
+        border-color: rgb(200 179 117 / 24%);
+        box-shadow: 0 26px 60px rgb(0 0 0 / 60%);
+    }
+
+    .feedback-card h3 {
+        margin: 0 0 8px;
+        font-family: var(--serif);
+        font-size: 24px;
+        font-weight: 500;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+    }
+
+    .feedback-card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.55;
+    }
+
+    .feedback-close {
+        position: absolute;
+        top: 14px;
+        right: 16px;
+        width: 32px;
+        height: 32px;
+        display: grid;
+        place-items: center;
+        border: 1px solid transparent;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--muted);
+        font-size: 22px;
+        line-height: 1;
+        cursor: pointer;
+        transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+
+    .feedback-close:hover,
+    .feedback-close:focus-visible {
+        background: var(--accent-soft);
+        border-color: var(--line);
+        color: var(--ink);
+        outline: none;
+    }
+
+    .star-rating {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin: 20px 0 18px;
+        font-size: 34px;
+        line-height: 1;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .star {
+        color: var(--line);
+        transition: color 150ms ease, transform 150ms ease;
+    }
+
+    [data-theme="dark"] .star {
+        color: rgb(255 255 255 / 18%);
+    }
+
+    .star.hovered,
+    .star.selected {
+        color: var(--accent);
+        transform: scale(1.12);
+    }
+
+    #feedback-notes {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 14px;
+        margin-bottom: 18px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--page);
+        color: var(--ink);
+        font: inherit;
+        font-size: 14px;
+        line-height: 1.5;
+        resize: vertical;
+        transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    [data-theme="dark"] #feedback-notes {
+        background: #111312;
+    }
+
+    #feedback-notes::placeholder {
+        color: var(--muted);
+    }
+
+    #feedback-notes:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+        outline: none;
+    }
+
+    .feedback-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    .feedback-actions .btn-secondary,
+    .feedback-actions .btn-primary {
+        height: 40px;
+        padding: 0 18px;
+        border-radius: var(--radius-button);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease;
+    }
+
+    .feedback-actions .btn-secondary {
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--muted);
+    }
+
+    .feedback-actions .btn-secondary:hover,
+    .feedback-actions .btn-secondary:focus-visible {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+        color: var(--ink);
+        outline: none;
+    }
+
+    .feedback-actions .btn-primary {
+        border: 1px solid var(--primary-btn);
+        background: var(--primary-btn);
+        color: var(--primary-btn-ink);
+    }
+
+    .feedback-actions .btn-primary:hover:not(:disabled),
+    .feedback-actions .btn-primary:focus-visible:not(:disabled) {
+        opacity: 0.9;
+        outline: none;
+    }
+
+    #feedback-submit:disabled {
+        opacity: 0.42;
+        cursor: not-allowed;
+    }
+
+    .feedback-status {
+        min-height: 20px;
+        margin-top: 12px !important;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--accent-dark) !important;
+    }
+
+    [data-theme="dark"] .feedback-status {
+        color: var(--accent) !important;
+    }
+
+    @media print {
+        .feedback-overlay,
+        .floating-feedback-btn {
+            display: none !important;
+        }
+    }
+
+
+    /* feedback button style */
+    .floating-feedback-btn {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 900;
+        padding: 0.75rem 1.15rem;
+        border: 1px solid var(--primary-btn);
+        border-radius: 999px;
+        background: var(--primary-btn);
+        color: var(--primary-btn-ink);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+</style>
+
+
+<!-- feedback pop up window -->
+<div id="feedback-modal" class="feedback-overlay" style="display: none;">
+    <div class="feedback-card">
+        {% csrf_token %}
+        <button id="feedback-close" class="feedback-close" aria-label="Close">×</button>
+        <h3>How was your research output?</h3>
+        <p>Rate your experience to help us improve Researchable.</p>
+
+        <div class="star-rating" id="star-container">
+            <span class="star" data-value="1">★</span>
+            <span class="star" data-value="2">★</span>
+            <span class="star" data-value="3">★</span>
+            <span class="star" data-value="4">★</span>
+            <span class="star" data-value="5">★</span>
+        </div>
+
+        <textarea
+        id="feedback-notes"
+        rows="3"
+        placeholder="Any scope for improvement? (Optional)"
+        ></textarea>
+
+        <div class="feedback-actions">
+        <button id="feedback-skip" type="button" class="btn-secondary">Maybe Later</button>
+        <button id="feedback-submit" type="button" class="btn-primary" disabled>Submit</button>
+        </div>
+        <p id="feedback-status" class="feedback-status"></p>
+    </div>
+</div>
+
+<!-- feedback button -->
+<button id="floating-feedback-btn" class="floating-feedback-btn" aria-label="Give Feedback">
+    ★ Feedback
+</button>
+
+<!-- feedback window script -->
+<script>
+    (function () {
+        const modal = document.getElementById("feedback-modal");
+        const floatingBtn = document.getElementById("floating-feedback-btn");
+        const stars = document.querySelectorAll("#star-container .star");
+        const submitBtn = document.getElementById("feedback-submit");
+        const closeBtn = document.getElementById("feedback-close");
+        const skipBtn = document.getElementById("feedback-skip");
+        const notesInput = document.getElementById("feedback-notes");
+        const statusText = document.getElementById("feedback-status");
+
+        if (!modal || !submitBtn) return;
+
+        const storageKey = "researchable_feedback_shown:" + (document.getElementById("output-title")?.textContent.trim() || "default");
+        let selectedRating = 0;
+        window.feedbackTimer = null;
+
+        function resetForm() {
+            selectedRating = 0;
+            stars.forEach((s) => s.classList.remove("selected", "hovered"));
+            notesInput.value = "";
+            statusText.textContent = "";
+            submitBtn.disabled = true;
+        }
+
+        window.openFeedbackModal = function (isAuto = false) {
+            if (isAuto && sessionStorage.getItem(storageKey)) return;
+
+            if (window.feedbackTimer) {
+                clearTimeout(window.feedbackTimer);
+                window.feedbackTimer = null;
+            }
+
+            resetForm();
+            modal.style.display = "flex";
+            sessionStorage.setItem(storageKey, "true");
+        };
+
+        function hideModal() {
+            modal.style.display = "none";
+        }
+
+        floatingBtn?.addEventListener("click", () => {
+            window.openFeedbackModal(false);
+        });
+
+        // Star hover & click handling
+        stars.forEach((star) => {
+            const val = Number(star.dataset.value);
+
+            star.addEventListener("mouseenter", () => {
+                stars.forEach((s) => s.classList.toggle("hovered", Number(s.dataset.value) <= val));
+            });
+
+            star.addEventListener("mouseleave", () => {
+                stars.forEach((s) => s.classList.remove("hovered"));
+            });
+
+            star.addEventListener("click", () => {
+                selectedRating = val;
+                stars.forEach((s) => s.classList.toggle("selected", Number(s.dataset.value) <= val));
+                submitBtn.disabled = false;
+            });
+        });
+
+        function getCookie(name) {
+            const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
+            return match ? decodeURIComponent(match[2]) : "";
+        }
+
+        submitBtn.addEventListener("click", async () => {
+            if (!selectedRating) return;
+            submitBtn.disabled = true;
+            statusText.textContent = "Submitting…";
+
+            try {
+                const csrfToken =
+                    modal.querySelector("[name=csrfmiddlewaretoken]")?.value ||
+                    getCookie("csrftoken");
+
+                const response = await fetch("{% url 'submit_feedback' %}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": csrfToken,
+                    },
+                    body: JSON.stringify({
+                        rating: selectedRating,
+                        improvement_notes: notesInput.value,
+                    }),
+                });
+
+                if (response.ok) {
+                    statusText.textContent = "Thanks for your feedback!";
+                    setTimeout(hideModal, 1200);
+                } else {
+                    statusText.textContent = "Could not save feedback. Please try again.";
+                    submitBtn.disabled = false;
+                }
+            } catch (err) {
+                statusText.textContent = "Network error. Please try again.";
+                submitBtn.disabled = false;
+            }
+        });
+
+        closeBtn?.addEventListener("click", hideModal);
+        skipBtn?.addEventListener("click", hideModal);
+
+        modal.addEventListener("click", (e) => {
+            if (e.target === modal) hideModal();
+        });
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && modal.style.display === "flex") {
+                hideModal();
+            }
+        });
+    })();
+</script>
