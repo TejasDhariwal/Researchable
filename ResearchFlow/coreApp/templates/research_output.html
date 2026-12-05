@@ -1218,13 +1218,8 @@
                 modal.style.display = "none";
             }
 
-            // Trigger ONLY after the user clicks either PPT download button
-            const downloadButtons = document.querySelectorAll(".sidebar-download-btn, .ppt-mini-download");
-            downloadButtons.forEach((btn) => {
-                btn.addEventListener("click", () => {
-                    setTimeout(showModal, 1500);
-                });
-            });
+            // Trigger automatically 10 seconds after the research output page loads
+            setTimeout(showModal, 30000);
 
             // Star hover & click handling
             stars.forEach((star) => {
@@ -1295,5 +1290,6 @@
             });
         })();
     </script>
+
 </body>
 </html>
