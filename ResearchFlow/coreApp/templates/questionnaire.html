@@ -478,7 +478,11 @@
         </a>
         <p>Make room for the ideas that matter.</p>
     </footer>
+
+    <!-- feedback button -->
+    {% include 'feedback_widget.html' %}
     {% endif %}
+    
 
     <!-- Kinetic Paper & Ink Weaver Waiting Screen (Theme-Aware) -->
     <div class="weaver-overlay{% if submitted %} is-visible{% endif %}" id="weaver-overlay" aria-live="polite" aria-busy="true"{% if not submitted %} hidden{% endif %}>
