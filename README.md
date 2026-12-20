@@ -19,6 +19,7 @@ This product lets you do quality research on any topic by asking intelligent que
 4. CSS
 5. JS
 6. Groq api key
+7. Tavily api key
 
 
 ## Installation
@@ -51,16 +52,21 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-5. Apply database migrations:
+5. Add the environment variables:
+- GROQ_API_KEY: get one and add
+- TAVILY_API_KEY: get one and add
+
+
+6. Apply database migrations:
 ```bash
 python manage.py migrate
 ```
 
-6. Start the development server:
+7. Start the development server:
 ```bash
 python manage.py runserver
 ```
 
-7. Open http://127.0.0.1:8000/ in your browser.
+8. Open http://127.0.0.1:8000/ in your browser.
 
 
