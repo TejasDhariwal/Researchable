@@ -18,6 +18,7 @@ This product lets you do quality research on any topic by asking intelligent que
 3. HTML
 4. CSS
 5. JS
+6. Groq api key
 
 
 ## Installation
